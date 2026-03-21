@@ -246,7 +246,7 @@ export const RescuerModal: React.FC = () => {
         <form onSubmit={form.handleSubmit(handleSubmit)}>
           <SheetPanel className="space-y-4">
             {(createMutation.isError || updateMutation.isError) && (
-              <Alert variant="destructive">
+              <Alert variant="warning">
                 <AlertTitle>Đã xảy ra lỗi</AlertTitle>
                 <AlertDescription>
                   {(createMutation.error ?? updateMutation.error)?.message}

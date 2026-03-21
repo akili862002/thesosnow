@@ -14,7 +14,6 @@ import { api } from "@/trpc/react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, type Control } from "react-hook-form";
-import { TextField } from "@/components/form/text-field";
 import { SelectField } from "@/components/form/select-field";
 import { toastManager } from "@/components/ui/toast";
 import { Label } from "@/components/ui/label";
@@ -36,11 +35,11 @@ const events = new EventEmitter();
 
 type RescuePlan = {
   id?: string;
-  title: string;
+  title?: string;
   description?: string | null;
   status: "draft" | "active" | "completed" | "cancelled";
   priority: "low" | "medium" | "high" | "critical";
-  victimIds?: string[];
+  locationIds?: string[];
   rescuerIds?: string[];
   vehicleIds?: string[];
 };
@@ -48,15 +47,15 @@ type RescuePlan = {
 export type OpenArgs = {
   plan?: RescuePlan;
   defaultStatus?: "draft" | "active" | "completed" | "cancelled";
+  readOnly?: boolean;
 };
 
 const schema = z.object({
-  title: z.string().min(1, "Title is required"),
   description: z.string().optional(),
   status: z.enum(["draft", "active", "completed", "cancelled"]),
   priority: z.enum(["low", "medium", "high", "critical"]),
-  victimIds: z.array(z.string()).min(1),
-  rescuerIds: z.array(z.string()),
+  locationIds: z.array(z.string()),
+  rescuerIds: z.array(z.string()).min(1, "Cần ít nhất một cứu hộ viên"),
   vehicleIds: z.array(z.string()),
 });
 
@@ -69,6 +68,7 @@ function PickerList<T extends { id: string }>({
   renderItem,
   loading,
   emptyText,
+  disabled = false,
   sortSelected = false,
   selectedBg = "bg-blue-50",
   checkColor = "bg-blue-600 border-blue-600",
@@ -79,6 +79,7 @@ function PickerList<T extends { id: string }>({
   renderItem: (item: T) => React.ReactNode;
   loading: boolean;
   emptyText: string;
+  disabled?: boolean;
   sortSelected?: boolean;
   selectedBg?: string;
   checkColor?: string;
@@ -99,7 +100,12 @@ function PickerList<T extends { id: string }>({
       })
     : items;
   return (
-    <div className="max-h-60 w-full overflow-y-auto border rounded-lg divide-y">
+    <div
+      className={cn(
+        "w-full max-h-60 overflow-y-auto border rounded-lg divide-y",
+        disabled && "pointer-events-none opacity-60",
+      )}
+    >
       {sorted.map(item => {
         const isSelected = selected.includes(item.id);
         return (
@@ -129,11 +135,20 @@ function PickerList<T extends { id: string }>({
 
 const DescriptionField: React.FC<{
   control: Control<Values>;
-  selectedVictimIds: string[];
+  selectedLocationIds: string[];
   isPending: boolean;
   onGenerate: () => void;
-}> = ({ control, selectedVictimIds, isPending, onGenerate }) => {
-  const [preview, setPreview] = useState(true);
+  defaultPreview?: boolean;
+  disabled?: boolean;
+}> = ({
+  control,
+  selectedLocationIds,
+  isPending,
+  onGenerate,
+  defaultPreview = true,
+  disabled = false,
+}) => {
+  const [preview, setPreview] = useState(defaultPreview);
 
   return (
     <Controller
@@ -174,7 +189,7 @@ const DescriptionField: React.FC<{
                 variant="ghost"
                 size="sm"
                 className="h-7 text-xs gap-1 text-violet-600 hover:text-violet-700"
-                disabled={!selectedVictimIds.length || isPending}
+                disabled={disabled || !selectedLocationIds.length || isPending}
                 onClick={onGenerate}
               >
                 {isPending ? (
@@ -188,7 +203,7 @@ const DescriptionField: React.FC<{
           </div>
 
           {preview ? (
-            <div className="min-h-[104px] rounded-md border bg-muted/30 px-3 py-2 text-sm prose prose-sm max-w-none">
+            <div className="w-full min-h-[104px] rounded-md border bg-muted/30 px-3 py-2 text-sm prose prose-sm !max-w-none">
               {field.value ? (
                 <Markdown>{field.value}</Markdown>
               ) : (
@@ -201,13 +216,14 @@ const DescriptionField: React.FC<{
             <Textarea
               placeholder="Tình huống, phương tiện cần triển khai, vật tư cần mang... (hỗ trợ **markdown**)"
               rows={4}
+              disabled={disabled}
               {...field}
             />
           )}
 
-          {!selectedVictimIds.length && (
+          {!selectedLocationIds.length && (
             <p className="text-xs text-muted-foreground">
-              Chọn nạn nhân để bật tính năng tạo mô tả AI
+              Chọn địa điểm để bật tính năng tạo mô tả AI
             </p>
           )}
           {fieldState.error?.message && (
@@ -229,21 +245,20 @@ export const RescuePlanModal: React.FC = () => {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
-      title: "",
       description: "",
       status: "draft",
       priority: "medium",
-      victimIds: [],
+      locationIds: [],
       rescuerIds: [],
       vehicleIds: [],
     },
   });
 
-  const selectedVictimIds = form.watch("victimIds");
+  const selectedLocationIds = form.watch("locationIds");
   const selectedRescuerIds = form.watch("rescuerIds");
   const selectedVehicleIds = form.watch("vehicleIds");
 
-  const victimsQuery = api.victim.findMany.useQuery({}, { enabled: open });
+  const locationsQuery = api.location.findMany.useQuery({}, { enabled: open });
   const rescuersQuery = api.rescuer.findMany.useQuery({}, { enabled: open });
   const vehiclesQuery = api.vehicle.findMany.useQuery({}, { enabled: open });
 
@@ -300,11 +315,10 @@ export const RescuePlanModal: React.FC = () => {
       setArgs(openArgs || null);
       const plan = openArgs?.plan;
       form.reset({
-        title: plan?.title ?? "",
         description: plan?.description ?? "",
         status: plan?.status ?? openArgs?.defaultStatus ?? "draft",
         priority: plan?.priority ?? "medium",
-        victimIds: plan?.victimIds ?? [],
+        locationIds: plan?.locationIds ?? [],
         rescuerIds: plan?.rescuerIds ?? [],
         vehicleIds: plan?.vehicleIds ?? [],
       });
@@ -320,7 +334,17 @@ export const RescuePlanModal: React.FC = () => {
     if (!isOpen) setArgs(null);
   };
 
+  const isEdit = !!args?.plan?.id;
+  const isNonDraft = isEdit && args?.plan?.status !== "draft";
+  // Fully read-only: completed/cancelled plans opened from the kanban card
+  const isFullyReadOnly = !!args?.readOnly;
+  // Fields locked (everything except status): any non-draft plan
+  const isReadOnly = isFullyReadOnly || isNonDraft;
+  const isRescuerLocked = isNonDraft;
+  const isPending = createMutation.isPending || updateMutation.isPending;
+
   const handleSubmit = form.handleSubmit(values => {
+    if (isFullyReadOnly) return;
     if (args?.plan?.id) {
       updateMutation.mutate({ id: args.plan.id, data: values });
     } else {
@@ -329,20 +353,23 @@ export const RescuePlanModal: React.FC = () => {
   });
 
   const toggleId = useCallback(
-    (field: "victimIds" | "rescuerIds" | "vehicleIds", id: string) => {
+    (field: "locationIds" | "rescuerIds" | "vehicleIds", id: string) => {
+      if (isReadOnly) return;
       const current = form.getValues(field);
       form.setValue(
         field,
         current.includes(id) ? current.filter(x => x !== id) : [...current, id],
       );
     },
-    [form],
+    [form, isReadOnly],
   );
-
-  const isEdit = !!args?.plan?.id;
-  const isPending = createMutation.isPending || updateMutation.isPending;
-  const victims = victimsQuery.data ?? [];
-  const rescuers = rescuersQuery.data ?? [];
+  const locations = locationsQuery.data ?? [];
+  const allRescuers = rescuersQuery.data ?? [];
+  // When rescuers are locked (plan not in draft), show all assigned rescuers regardless of status.
+  // Otherwise only show available rescuers for selection.
+  const rescuers = isRescuerLocked
+    ? allRescuers.filter(r => selectedRescuerIds.includes(r.id))
+    : allRescuers.filter(r => r.status === "available");
   const vehicles = vehiclesQuery.data ?? [];
 
   return (
@@ -350,30 +377,24 @@ export const RescuePlanModal: React.FC = () => {
       <SheetContent className="w-[600px] sm:max-w-[600px]">
         <SheetHeader>
           <SheetTitle>
-            {isEdit ? "Chỉnh sửa kế hoạch cứu hộ" : "Tạo kế hoạch cứu hộ"}
+            {isFullyReadOnly
+              ? "Chi tiết kế hoạch cứu hộ"
+              : isEdit
+                ? "Chỉnh sửa kế hoạch cứu hộ"
+                : "Tạo kế hoạch cứu hộ"}
           </SheetTitle>
           <SheetDescription>
-            {isEdit
-              ? "Cập nhật kế hoạch cứu hộ."
-              : "Phân công nạn nhân, cứu hộ viên và phương tiện cho kế hoạch mới."}
+            {isFullyReadOnly
+              ? "Kế hoạch đã kết thúc — chỉ xem."
+              : isNonDraft
+                ? "Chỉ có thể thay đổi trạng thái kế hoạch."
+                : isEdit
+                  ? "Cập nhật kế hoạch cứu hộ."
+                  : "Phân công địa điểm, cứu hộ viên và phương tiện cho kế hoạch mới."}
           </SheetDescription>
         </SheetHeader>
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
           <SheetPanel className="space-y-5">
-            <Controller
-              name="title"
-              control={form.control}
-              render={props => (
-                <TextField
-                  autoFocus
-                  label="Tiêu đề"
-                  placeholder="VD: Nhóm A - Khu vực phía Bắc"
-                  required
-                  {...props}
-                />
-              )}
-            />
-
             <div className="grid grid-cols-2 gap-4">
               <Controller
                 name="status"
@@ -381,6 +402,7 @@ export const RescuePlanModal: React.FC = () => {
                 render={props => (
                   <SelectField
                     label="Trạng thái"
+                    disabled={!!args?.readOnly}
                     options={[
                       { label: "Nháp", value: "draft" },
                       { label: "Đang hoạt động", value: "active" },
@@ -397,6 +419,7 @@ export const RescuePlanModal: React.FC = () => {
                 render={props => (
                   <SelectField
                     label="Mức độ ưu tiên"
+                    disabled={isReadOnly}
                     options={[
                       { label: "Thấp", value: "low" },
                       { label: "Trung bình", value: "medium" },
@@ -409,70 +432,59 @@ export const RescuePlanModal: React.FC = () => {
               />
             </div>
 
-            {/* Victims */}
+            {/* Locations */}
             <Field>
               <Label>
-                Nạn nhân
-                {selectedVictimIds.length > 0 && (
+                Địa điểm
+                {selectedLocationIds.length > 0 && (
                   <span className="ml-1.5 text-xs text-muted-foreground">
-                    ({selectedVictimIds.length})
+                    ({selectedLocationIds.length})
                   </span>
                 )}
               </Label>
 
               <PickerList
-                items={victims}
-                selected={selectedVictimIds}
-                onToggle={id => toggleId("victimIds", id)}
-                loading={victimsQuery.isLoading}
-                emptyText="Không tìm thấy nạn nhân"
+                items={locations}
+                selected={selectedLocationIds}
+                onToggle={id => toggleId("locationIds", id)}
+                loading={locationsQuery.isLoading}
+                emptyText="Không tìm thấy địa điểm"
+                disabled={isReadOnly}
                 sortSelected
                 selectedBg="bg-blue-50"
                 checkColor="bg-blue-600 border-blue-600"
-                renderItem={victim => (
+                renderItem={location => (
                   <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="text-sm font-medium truncate">
-                        {victim.fullname}
+                        {location.address ?? `${location.lat}, ${location.lng}`}
                       </div>
-                      {victim.addressText && (
+                      {location.summary && (
                         <div className="text-xs text-muted-foreground truncate">
-                          {victim.addressText}
+                          {location.summary}
                         </div>
                       )}
                     </div>
-                    {victim.location?.emergencyLevel && (
+                    {location.emergencyLevel && (
                       <Badge
                         variant="outline"
                         className={cn(
                           "text-xs flex-shrink-0",
-                          victim.location.emergencyLevel === "critical" &&
+                          location.emergencyLevel === "critical" &&
                             "border-red-300 text-red-700 bg-red-50",
-                          victim.location.emergencyLevel === "high" &&
+                          location.emergencyLevel === "high" &&
                             "border-orange-300 text-orange-700 bg-orange-50",
-                          victim.location.emergencyLevel === "medium" &&
+                          location.emergencyLevel === "medium" &&
                             "border-yellow-300 text-yellow-700 bg-yellow-50",
                         )}
                       >
-                        {capitalize(victim.location.emergencyLevel)}
+                        {capitalize(location.emergencyLevel)}
                       </Badge>
                     )}
                   </div>
                 )}
               />
             </Field>
-
-            {/* Description */}
-            <DescriptionField
-              control={form.control}
-              selectedVictimIds={selectedVictimIds}
-              isPending={generateDescriptionMutation.isPending}
-              onGenerate={() =>
-                generateDescriptionMutation.mutate({
-                  victimIds: selectedVictimIds,
-                })
-              }
-            />
 
             {/* Rescuers */}
             <Field>
@@ -483,13 +495,19 @@ export const RescuePlanModal: React.FC = () => {
                     ({selectedRescuerIds.length})
                   </span>
                 )}
+                {isRescuerLocked && (
+                  <span className="ml-1.5 text-xs text-muted-foreground italic">
+                    — đang làm nhiệm vụ
+                  </span>
+                )}
               </Label>
               <PickerList
                 items={rescuers}
                 selected={selectedRescuerIds}
                 onToggle={id => toggleId("rescuerIds", id)}
                 loading={rescuersQuery.isLoading}
-                emptyText="Không tìm thấy cứu hộ viên"
+                emptyText="Không có cứu hộ viên nào được phân công"
+                disabled={isReadOnly || isRescuerLocked}
                 selectedBg="bg-green-50"
                 checkColor="bg-green-600 border-green-600"
                 renderItem={rescuer => (
@@ -530,6 +548,11 @@ export const RescuePlanModal: React.FC = () => {
                   </div>
                 )}
               />
+              {form.formState.errors.rescuerIds && (
+                <p className="text-xs text-destructive mt-1">
+                  {form.formState.errors.rescuerIds.message}
+                </p>
+              )}
             </Field>
 
             {/* Vehicles */}
@@ -548,6 +571,7 @@ export const RescuePlanModal: React.FC = () => {
                 onToggle={id => toggleId("vehicleIds", id)}
                 loading={vehiclesQuery.isLoading}
                 emptyText="Không tìm thấy phương tiện"
+                disabled={isReadOnly}
                 selectedBg="bg-orange-50"
                 checkColor="bg-orange-500 border-orange-500"
                 renderItem={vehicle => (
@@ -565,17 +589,33 @@ export const RescuePlanModal: React.FC = () => {
               />
             </Field>
 
-            <Button disabled={isPending} type="submit" className="w-full">
-              {isPending ? (
-                <>
-                  <Loader2 className="size-4 mr-2 animate-spin" /> Đang lưu...
-                </>
-              ) : isEdit ? (
-                "Lưu thay đổi"
-              ) : (
-                "Tạo kế hoạch"
-              )}
-            </Button>
+            {/* Description */}
+            <DescriptionField
+              control={form.control}
+              selectedLocationIds={selectedLocationIds}
+              isPending={generateDescriptionMutation.isPending}
+              defaultPreview={isEdit || isReadOnly}
+              disabled={isReadOnly}
+              onGenerate={() =>
+                generateDescriptionMutation.mutate({
+                  locationIds: selectedLocationIds,
+                })
+              }
+            />
+
+            {!isFullyReadOnly && (
+              <Button disabled={isPending} type="submit" className="w-full">
+                {isPending ? (
+                  <>
+                    <Loader2 className="size-4 mr-2 animate-spin" /> Đang lưu...
+                  </>
+                ) : isEdit ? (
+                  "Lưu thay đổi"
+                ) : (
+                  "Tạo kế hoạch"
+                )}
+              </Button>
+            )}
           </SheetPanel>
         </form>
       </SheetContent>

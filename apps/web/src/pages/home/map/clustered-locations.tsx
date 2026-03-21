@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect, useCallback } from "react";
 import { Source, Layer, Popup } from "react-map-gl/maplibre";
 import type { Location } from "../app.context";
-import { Phone, ChevronsUp, ChevronUp, Users, StickyNote } from "lucide-react";
+import { Phone, ChevronsUp, ChevronUp, Users, StickyNote, Check } from "lucide-react";
 import { useMapContext } from "./map.context";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ const EMERGENCY_COLORS: Record<string, string> = {
   high: "#eab308",
   medium: "#3b82f6",
 };
+const RESOLVED_COLOR = "#22c55e";
 
 type Props = {
   locations: Location[];
@@ -34,6 +35,7 @@ export const ClusteredLocations: React.FC<Props> = ({ locations }) => {
         properties: {
           id: loc.id,
           emergencyLevel: loc.emergencyLevel || "medium",
+          isResolved: loc.isResolved ?? false,
         },
       })),
     }),
@@ -103,6 +105,7 @@ export const ClusteredLocations: React.FC<Props> = ({ locations }) => {
         clusterProperties={{
           hasCritical: ["any", ["==", ["get", "emergencyLevel"], "critical"]],
           hasHigh: ["any", ["==", ["get", "emergencyLevel"], "high"]],
+          allResolved: ["all", ["==", ["get", "isResolved"], true]],
         }}
       >
         <Layer
@@ -112,6 +115,8 @@ export const ClusteredLocations: React.FC<Props> = ({ locations }) => {
           paint={{
             "circle-color": [
               "case",
+              ["get", "allResolved"],
+              RESOLVED_COLOR,
               ["get", "hasCritical"],
               EMERGENCY_COLORS.critical,
               ["get", "hasHigh"],
@@ -156,13 +161,16 @@ export const ClusteredLocations: React.FC<Props> = ({ locations }) => {
           filter={["!", ["has", "point_count"]]}
           paint={{
             "circle-color": [
-              "match",
-              ["get", "emergencyLevel"],
-              "critical",
-              EMERGENCY_COLORS.critical,
-              "high",
-              EMERGENCY_COLORS.high,
-              EMERGENCY_COLORS.medium,
+              "case",
+              ["==", ["get", "isResolved"], true],
+              RESOLVED_COLOR,
+              [
+                "match",
+                ["get", "emergencyLevel"],
+                "critical", EMERGENCY_COLORS.critical,
+                "high", EMERGENCY_COLORS.high,
+                EMERGENCY_COLORS.medium,
+              ],
             ],
             "circle-radius": 8,
             "circle-stroke-width": 3,
@@ -202,15 +210,18 @@ const LocationPopup: React.FC<{ location: Location }> = ({ location }) => {
     <div className="w-56">
       <div
         className={cn("px-3 py-2 flex items-center gap-2 rounded-t-xl", {
-          " text-red-700": emergencyLevel === "critical",
-          " text-yellow-700": emergencyLevel === "high",
-          " text-blue-700": emergencyLevel === "medium",
+          "text-green-700": location.isResolved,
+          "text-red-700": !location.isResolved && emergencyLevel === "critical",
+          "text-yellow-700": !location.isResolved && emergencyLevel === "high",
+          "text-blue-700": !location.isResolved && emergencyLevel === "medium",
         })}
       >
         <div className="shrink-0 [&>svg]:size-4">
-          {emergencyLevel === "critical" && <HighestPriorityIcon />}
-          {emergencyLevel === "high" && <ChevronsUp className="size-4" />}
-          {emergencyLevel === "medium" && <ChevronUp className="size-4" />}
+          {location.isResolved
+            ? <Check className="size-4" />
+            : emergencyLevel === "critical" ? <HighestPriorityIcon />
+            : emergencyLevel === "high" ? <ChevronsUp className="size-4" />
+            : <ChevronUp className="size-4" />}
         </div>
         <span className="text-xs font-semibold">{location.title}</span>
         <div className="ml-auto flex items-center gap-1 text-xs opacity-70">

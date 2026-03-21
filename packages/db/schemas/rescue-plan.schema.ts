@@ -1,6 +1,6 @@
 import { pgTable, uuid, text, pgEnum } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
-import { victim } from "./victim.schema";
+import { location } from "./location.schema";
 import { rescuer } from "./rescuer.schema";
 import { vehicle } from "./vehicle.schema";
 import { timestamps } from "./share";
@@ -31,13 +31,13 @@ export const rescuePlan = pgTable("rescue_plan", {
   ...timestamps,
 });
 
-export const rescuePlanVictim = pgTable("rescue_plan_victim", {
+export const rescuePlanLocation = pgTable("rescue_plan_location", {
   id: uuid("id").primaryKey().defaultRandom(),
   planId: uuid("plan_id")
     .references(() => rescuePlan.id, { onDelete: "cascade" })
     .notNull(),
-  victimId: uuid("victim_id")
-    .references(() => victim.id, { onDelete: "cascade" })
+  locationId: uuid("location_id")
+    .references(() => location.id, { onDelete: "cascade" })
     .notNull(),
 });
 
@@ -62,14 +62,14 @@ export const rescuePlanVehicle = pgTable("rescue_plan_vehicle", {
 });
 
 export const rescuePlanRelations = relations(rescuePlan, ({ many }) => ({
-  victims: many(rescuePlanVictim),
+  locations: many(rescuePlanLocation),
   rescuers: many(rescuePlanRescuer),
   vehicles: many(rescuePlanVehicle),
 }));
 
-export const rescuePlanVictimRelations = relations(rescuePlanVictim, ({ one }) => ({
-  plan: one(rescuePlan, { fields: [rescuePlanVictim.planId], references: [rescuePlan.id] }),
-  victim: one(victim, { fields: [rescuePlanVictim.victimId], references: [victim.id] }),
+export const rescuePlanLocationRelations = relations(rescuePlanLocation, ({ one }) => ({
+  plan: one(rescuePlan, { fields: [rescuePlanLocation.planId], references: [rescuePlan.id] }),
+  location: one(location, { fields: [rescuePlanLocation.locationId], references: [location.id] }),
 }));
 
 export const rescuePlanRescuerRelations = relations(rescuePlanRescuer, ({ one }) => ({

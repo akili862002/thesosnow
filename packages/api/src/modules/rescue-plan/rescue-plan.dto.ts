@@ -9,11 +9,11 @@ export const findRescuePlansInputDto = z.object({
 export type FindRescuePlansInputDto = z.infer<typeof findRescuePlansInputDto>;
 
 export const createRescuePlanInputDto = z.object({
-  title: z.string().min(1),
+  title: z.string().optional(),
   description: z.string().optional(),
   status: z.enum(["draft", "active", "completed", "cancelled"]).optional(),
   priority: z.enum(["low", "medium", "high", "critical"]).optional(),
-  victimIds: z.array(z.string()).optional(),
+  locationIds: z.array(z.string()).optional(),
   rescuerIds: z.array(z.string()).optional(),
   vehicleIds: z.array(z.string()).optional(),
 });
@@ -28,7 +28,7 @@ export const updateRescuePlanInputDto = z.object({
 export type UpdateRescuePlanInputDto = z.infer<typeof updateRescuePlanInputDto>;
 
 export const generateDescriptionInputDto = z.object({
-  victimIds: z.array(z.string()).min(1),
+  locationIds: z.array(z.string()).min(1),
 });
 
 export type GenerateDescriptionInputDto = z.infer<typeof generateDescriptionInputDto>;
