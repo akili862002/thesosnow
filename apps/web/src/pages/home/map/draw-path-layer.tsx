@@ -1,11 +1,26 @@
-import { useEffect, useState } from "react";
-import { useMapEvents, Polyline, CircleMarker } from "react-leaflet";
+import { useEffect, useState, useCallback } from "react";
+import { Source, Layer, Marker } from "react-map-gl/maplibre";
 import { useMapContext } from "./map.context";
 import { useToolbarContext } from "./toolbar/toolbar.context";
 import { LatLng } from "../types";
 import { api } from "@/trpc/react";
 import { toastManager } from "@/components/ui/toast";
 import { COLORS } from "../data";
+import type { LineLayerSpecification } from "maplibre-gl";
+
+const dashLinePaint: LineLayerSpecification["paint"] = {
+  "line-color": "#ef4444",
+  "line-width": 2,
+  "line-opacity": 0.8,
+  "line-dasharray": [4, 4],
+};
+
+const previewLinePaint: LineLayerSpecification["paint"] = {
+  "line-color": "#ef4444",
+  "line-width": 2,
+  "line-opacity": 0.5,
+  "line-dasharray": [4, 4],
+};
 
 export function DrawPathLayer() {
   const {
@@ -16,13 +31,12 @@ export function DrawPathLayer() {
     setSelectedMarker,
   } = useToolbarContext();
   const [mousePosition, setMousePosition] = useState<LatLng | null>(null);
-
   const { map } = useMapContext();
 
   const createMakerMutation = api.marker.create.useMutation({
     onSuccess: created => {
       toastManager.add({
-        title: "Shaped created successfully",
+        title: "Shape created successfully",
         type: "success",
       });
       setSelectedMarker(created);
@@ -37,20 +51,15 @@ export function DrawPathLayer() {
   });
 
   useEffect(() => {
-    // escape mode if press escape key
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        cancelDrawing();
-      }
+      if (e.key === "Escape") cancelDrawing();
     };
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
   }, []);
 
-  const closeAndSavePath = () => {
+  const closeAndSavePath = useCallback(() => {
     if (drawingPoints.length < 3) return;
-
-    // add first point to the end of the array
     const points = [...drawingPoints, drawingPoints[0]];
 
     createMakerMutation.mutate({
@@ -64,131 +73,162 @@ export function DrawPathLayer() {
     });
 
     cancelDrawing();
-  };
+  }, [drawingPoints, cancelDrawing, createMakerMutation]);
 
-  useMapEvents({
-    click: e => {
+  useEffect(() => {
+    if (!map) return;
+    const m = map.getMap();
+
+    const handleClick = (e: maplibregl.MapMouseEvent) => {
       if (mode !== "draw-path") return;
 
       if (drawingPoints.length >= 3) {
         const startPoint = drawingPoints[0];
-        const clickedPoint = map?.latLngToContainerPoint([
-          e.latlng.lat,
-          e.latlng.lng,
-        ]);
-        const startPixel = map?.latLngToContainerPoint([
-          startPoint.lat,
-          startPoint.lng,
-        ]);
-
-        if (clickedPoint && startPixel) {
-          const distance = Math.sqrt(
-            Math.pow(clickedPoint.x - startPixel.x, 2) +
-              Math.pow(clickedPoint.y - startPixel.y, 2),
-          );
-
-          if (distance < 15) {
-            // closeAndSavePath();
-            return;
-          }
-        }
+        const clickedPixel = m.project([e.lngLat.lng, e.lngLat.lat]);
+        const startPixel = m.project([startPoint.lng, startPoint.lat]);
+        const distance = Math.sqrt(
+          Math.pow(clickedPixel.x - startPixel.x, 2) +
+            Math.pow(clickedPixel.y - startPixel.y, 2),
+        );
+        if (distance < 15) return;
       }
 
-      addDrawingPoint({ lat: e.latlng.lat, lng: e.latlng.lng });
-    },
-    mousemove: e => {
+      addDrawingPoint({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+    };
+
+    const handleMouseMove = (e: maplibregl.MapMouseEvent) => {
       if (mode === "draw-path") {
-        setMousePosition({ lat: e.latlng.lat, lng: e.latlng.lng });
+        setMousePosition({ lat: e.lngLat.lat, lng: e.lngLat.lng });
       }
-    },
-    mouseout: () => {
-      if (mode === "draw-path") {
-        setMousePosition(null);
-      }
-    },
-  });
+    };
+
+    const handleMouseOut = () => {
+      if (mode === "draw-path") setMousePosition(null);
+    };
+
+    m.on("click", handleClick);
+    m.on("mousemove", handleMouseMove);
+    m.on("mouseout", handleMouseOut);
+
+    return () => {
+      m.off("click", handleClick);
+      m.off("mousemove", handleMouseMove);
+      m.off("mouseout", handleMouseOut);
+    };
+  }, [map, mode, drawingPoints, addDrawingPoint]);
 
   useEffect(() => {
     if (!map) return;
+    const m = map.getMap();
     if (mode === "draw-path") {
-      map.dragging.disable();
+      m.dragPan.disable();
     } else {
-      map.dragging.enable();
+      m.dragPan.enable();
     }
     return () => {
-      map.dragging.enable();
+      m.dragPan.enable();
     };
   }, [mode, map]);
 
   if (mode !== "draw-path" || drawingPoints.length === 0) return null;
 
+  const lineCoords = drawingPoints.map(p => [p.lng, p.lat]);
+
+  const previewLineCoords =
+    mousePosition ?
+      [
+        [
+          drawingPoints[drawingPoints.length - 1].lng,
+          drawingPoints[drawingPoints.length - 1].lat,
+        ],
+        [mousePosition.lng, mousePosition.lat],
+      ]
+    : null;
+
   return (
     <>
-      <Polyline
-        positions={drawingPoints.map(p => [p.lat, p.lng] as [number, number])}
-        pathOptions={{
-          color: "#ef4444",
-          weight: 2,
-          opacity: 0.8,
-          dashArray: "10, 10",
+      <Source
+        id="drawing-line"
+        type="geojson"
+        data={{
+          type: "Feature",
+          geometry: { type: "LineString", coordinates: lineCoords },
+          properties: {},
         }}
-      />
-      {/* Preview line from last point to mouse cursor */}
-      {mousePosition && (
-        <>
-          <Polyline
-            positions={[
-              [
-                drawingPoints[drawingPoints.length - 1].lat,
-                drawingPoints[drawingPoints.length - 1].lng,
-              ],
-              [mousePosition.lat, mousePosition.lng],
-            ]}
-            pathOptions={{
-              color: "#ef4444",
-              weight: 2,
-              opacity: 0.5,
-              dashArray: "10, 10",
-            }}
-          />
-          {/* Small circle at mouse position */}
-          <CircleMarker
-            center={[mousePosition.lat, mousePosition.lng]}
-            radius={4}
-            pathOptions={{
-              color: "#ef4444",
-              fillColor: "#ef4444",
-              fillOpacity: 0.5,
-              weight: 1,
-            }}
-            className="cursor-crosshair!"
-          />
-        </>
-      )}
-      {drawingPoints.map((point, index) => (
-        <CircleMarker
-          key={index}
-          center={[point.lat, point.lng]}
-          radius={index === 0 && drawingPoints.length >= 3 ? 10 : 6}
-          pathOptions={{
-            color:
-              index === 0 && drawingPoints.length >= 3 ? "#22c55e" : "#ef4444",
-            fillColor: index === 0 ? "#22c55e" : "#fff",
-            fillOpacity: 1,
-            weight: index === 0 && drawingPoints.length >= 3 ? 3 : 2,
+      >
+        <Layer id="drawing-line-layer" type="line" paint={dashLinePaint} />
+      </Source>
+
+      {previewLineCoords && (
+        <Source
+          id="drawing-preview-line"
+          type="geojson"
+          data={{
+            type: "Feature",
+            geometry: {
+              type: "LineString",
+              coordinates: previewLineCoords,
+            },
+            properties: {},
           }}
-          eventHandlers={
-            index === 0 && drawingPoints.length >= 3
-              ? {
-                  click: e => {
-                    e.originalEvent.stopPropagation();
-                    closeAndSavePath();
-                  },
+        >
+          <Layer
+            id="drawing-preview-line-layer"
+            type="line"
+            paint={previewLinePaint}
+          />
+        </Source>
+      )}
+
+      {mousePosition && (
+        <Marker
+          longitude={mousePosition.lng}
+          latitude={mousePosition.lat}
+          anchor="center"
+        >
+          <div
+            className="rounded-full cursor-crosshair"
+            style={{
+              width: 8,
+              height: 8,
+              backgroundColor: "rgba(239, 68, 68, 0.5)",
+              border: "1px solid #ef4444",
+            }}
+          />
+        </Marker>
+      )}
+
+      {drawingPoints.map((point, index) => {
+        const isFirst = index === 0;
+        const canClose = isFirst && drawingPoints.length >= 3;
+        return (
+          <Marker
+            key={index}
+            longitude={point.lng}
+            latitude={point.lat}
+            anchor="center"
+          >
+            <div
+              className="rounded-full"
+              style={{
+                width: canClose ? 20 : 12,
+                height: canClose ? 20 : 12,
+                backgroundColor: isFirst ? "#22c55e" : "#fff",
+                border: `${canClose ? 3 : 2}px solid ${
+                  canClose || isFirst ? "#22c55e" : "#ef4444"
+                }`,
+                cursor: canClose ? "pointer" : "crosshair",
+              }}
+              onClick={e => {
+                if (canClose) {
+                  e.stopPropagation();
+                  closeAndSavePath();
                 }
-              : undefined
-          }
-        />
-      ))}
+              }}
+            />
+          </Marker>
+        );
+      })}
     </>
   );
 }

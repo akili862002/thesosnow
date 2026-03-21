@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from "react";
 import type { LatLng } from "../types";
-import type { Map } from "leaflet";
+import type { MapRef } from "react-map-gl/maplibre";
 import { TILE_PROVIDERS } from "../data";
 
 type Mode = "view" | "draw-path";
@@ -8,8 +8,8 @@ type Mode = "view" | "draw-path";
 const MapContext = createContext<{
   mode: Mode;
   setMode: (mode: Mode) => void;
-  map: Map | null;
-  setMap: (map: Map) => void;
+  map: MapRef | null;
+  setMap: (map: MapRef) => void;
   flyToLocation: (location: LatLng, zoom?: number, duration?: number) => void;
   tileProvider: (typeof TILE_PROVIDERS)[number];
   setTileProvider: (id: string) => void;
@@ -17,7 +17,7 @@ const MapContext = createContext<{
 export const useMapContext = () => useContext(MapContext);
 
 export const MapProvider = ({ children }: { children: React.ReactNode }) => {
-  const [map, setMap] = useState<Map | null>(null);
+  const [map, setMap] = useState<MapRef | null>(null);
   const [mode, setMode] = useState<Mode>("view");
   const [tileProvider, setTileProviderState] = useState<
     (typeof TILE_PROVIDERS)[number]
@@ -36,7 +36,11 @@ export const MapProvider = ({ children }: { children: React.ReactNode }) => {
     duration = 0.5,
   ) => {
     if (!map) return console.error("Map not found");
-    map.flyTo([lat, lng], zoom, { duration, animate: duration > 0 });
+    if (duration === 0) {
+      map.jumpTo({ center: [lng, lat], zoom });
+    } else {
+      map.flyTo({ center: [lng, lat], zoom, duration: duration * 1000 });
+    }
   };
 
   return (

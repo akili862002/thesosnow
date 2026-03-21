@@ -1,52 +1,48 @@
-import type { Marker } from "../app.context";
-import L from "leaflet";
-import { PropsWithChildren } from "react";
-import { Marker as MarkerLeaflet, Tooltip } from "react-leaflet";
+import type { Marker as MarkerType } from "../app.context";
+import { PropsWithChildren, useState } from "react";
+import { Marker } from "react-map-gl/maplibre";
 import { makers } from "@/consts/makers";
 import { MarkerModal } from "@/modals/marker.modal";
 
 type MakerProps = {
-  marker: Marker;
+  marker: MarkerType;
 };
 
 export const Maker: React.FC<PropsWithChildren<MakerProps>> = ({ marker }) => {
+  const [showTooltip, setShowTooltip] = useState(false);
+
   return (
-    <MarkerLeaflet
-      position={[marker.lat, marker.lng]}
-      icon={markerIcon(marker.markType || "medium")}
-      eventHandlers={{
-        click: () => {
-          MarkerModal.open({
-            mode: "edit",
-            markerId: marker.id,
-          });
-        },
+    <Marker
+      longitude={marker.lng}
+      latitude={marker.lat}
+      anchor="center"
+      onClick={e => {
+        e.originalEvent.stopPropagation();
+        MarkerModal.open({
+          mode: "edit",
+          markerId: marker.id,
+        });
       }}
     >
-      {(marker.name || marker.note) && (
-        <Tooltip
-          direction="top"
-          offset={[0, -10]}
-          opacity={1}
-          permanent={false}
-        >
-          <div>{marker.name}</div>
-          {marker.note && (
-            <div className="text-xs text-muted-foreground mt-1 italic">
-              {marker.note}
-            </div>
-          )}
-        </Tooltip>
-      )}
-    </MarkerLeaflet>
+      <div
+        className="relative"
+        onMouseEnter={() => setShowTooltip(true)}
+        onMouseLeave={() => setShowTooltip(false)}
+      >
+        <img
+          src={makers[marker.markType as keyof typeof makers]?.url}
+          alt={marker.markType || ""}
+          className="drop-shadow-lg size-[18px]"
+        />
+        {showTooltip && (marker.name || marker.note) && (
+          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-white px-2 py-1 rounded shadow text-xs whitespace-nowrap z-10">
+            {marker.name && <div>{marker.name}</div>}
+            {marker.note && (
+              <div className="text-muted-foreground italic">{marker.note}</div>
+            )}
+          </div>
+        )}
+      </div>
+    </Marker>
   );
 };
-
-const markerIcon = (markType: string) =>
-  L.divIcon({
-    className: "custom-div-icon",
-    html: `<img src="${makers[markType].url}" alt="${markType}" class="drop-shadow-lg" />`,
-    iconSize: [18, 18],
-    iconAnchor: [9, 9],
-    popupAnchor: [0, -9],
-  });

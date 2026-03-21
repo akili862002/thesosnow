@@ -170,6 +170,7 @@ export const VictimTab: React.FC = props => {
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         render={<Button variant="ghost" size="icon-sm" />}
+                        onClick={e => e.stopPropagation()}
                       >
                         <Ellipsis />
                       </DropdownMenuTrigger>

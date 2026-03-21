@@ -170,33 +170,12 @@
   }
 }
 
-/* Leaflet custom styles */
-.leaflet-popup-content-wrapper {
+/* MapLibre popup styles */
+.maplibregl-popup-content {
   border-radius: 12px;
   box-shadow:
     0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
   padding: 4px;
-}
-
-.leaflet-popup-content {
-  margin: 12px 16px;
-  line-height: 1.5;
   font-family: inherit;
-}
-
-.leaflet-popup-tip-container {
-  margin-top: -1px;
-}
-
-.leaflet-container {
-  font-family: inherit;
-}
-
-.custom-marker {
-  transition: transform 0.2s ease;
-}
-
-.custom-marker:hover {
-  transform: scale(1.2) !important;
 }

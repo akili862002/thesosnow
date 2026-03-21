@@ -25,26 +25,64 @@ export const provinceOptions = [
   },
 ];
 
-export const TILE_PROVIDERS = [
+import type { StyleSpecification } from "maplibre-gl";
+
+type TileProvider = {
+  id: string;
+  name: string;
+  style: StyleSpecification;
+  preview: string;
+};
+
+export const TILE_PROVIDERS: TileProvider[] = [
   {
     id: "carto-light",
     name: "Light",
-    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    attribution:
-      '&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
-    subdomains: "abcd",
+    style: {
+      version: 8,
+      sources: {
+        "base-tiles": {
+          type: "raster",
+          tiles: [
+            "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
+            "https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
+            "https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
+            "https://d.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
+          ],
+          tileSize: 256,
+          maxzoom: 20,
+          attribution:
+            '&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
+        },
+      },
+      layers: [
+        { id: "base-tiles-layer", type: "raster", source: "base-tiles" },
+      ],
+    },
     preview: "/tiles/light.png",
-    maxZoom: 20,
   },
   {
     id: "satellite",
     name: "Satellite",
-    url: "https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=sModJ27dvEwgTYKeBYp5",
+    style: {
+      version: 8,
+      sources: {
+        "base-tiles": {
+          type: "raster",
+          tiles: [
+            "https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=sModJ27dvEwgTYKeBYp5",
+          ],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution:
+            '&copy; <a href="http://osm.org/copyright">Maptiler</a> contributors',
+        },
+      },
+      layers: [
+        { id: "base-tiles-layer", type: "raster", source: "base-tiles" },
+      ],
+    },
     preview: "/tiles/satellite.png",
-    subdomains: "api",
-    attribution:
-      '&copy; <a href="http://osm.org/copyright">Maptiler</a> contributors',
-    maxZoom: 19,
   },
 ];
 

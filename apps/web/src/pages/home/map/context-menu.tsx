@@ -1,47 +1,60 @@
 import { toastManager } from "@/components/ui/toast";
 import { CopyIcon, TriangleAlert, User } from "lucide-react";
-import { PropsWithChildren, useState } from "react";
-import { useMapEvents } from "react-leaflet";
+import { PropsWithChildren, useEffect, useState } from "react";
 import { createLocationModal } from "../../../modals/location.modal";
 import { MarkerModal } from "@/modals/marker.modal";
+import { useMapContext } from "./map.context";
 
 export function ContextMenuMap() {
+  const { map } = useMapContext();
   const [menuState, setMenuState] = useState<{
     position: { x: number; y: number };
     latlng: { lat: number; lng: number };
   } | null>(null);
 
-  useMapEvents({
-    contextmenu: e => {
+  useEffect(() => {
+    if (!map) return;
+    const m = map.getMap();
+
+    const handleContextMenu = (e: maplibregl.MapMouseEvent) => {
       e.originalEvent.preventDefault();
       setMenuState({
         position: { x: e.originalEvent.clientX, y: e.originalEvent.clientY },
-        latlng: { lat: e.latlng.lat, lng: e.latlng.lng },
+        latlng: { lat: e.lngLat.lat, lng: e.lngLat.lng },
       });
-    },
-    click: () => {
-      setTimeout(() => {
-        setMenuState(null);
-      }, 100);
-    },
-    dragstart: () => {
+    };
+
+    const handleClick = () => {
+      setTimeout(() => setMenuState(null), 100);
+    };
+
+    const handleDragStart = () => {
       setMenuState(null);
-    },
-  });
+    };
+
+    m.on("contextmenu", handleContextMenu);
+    m.on("click", handleClick);
+    m.on("dragstart", handleDragStart);
+
+    return () => {
+      m.off("contextmenu", handleContextMenu);
+      m.off("click", handleClick);
+      m.off("dragstart", handleDragStart);
+    };
+  }, [map]);
 
   const handleCopyLatLng = () => {
     if (menuState) {
       const text = `${menuState.latlng.lat.toFixed(6)}, ${menuState.latlng.lng.toFixed(6)}`;
       navigator.clipboard.writeText(text).then(
         () => {
-          console.log("Content copied to clipboard"); // Success
           toastManager.add({
             title: "Coordinates copied to clipboard",
             type: "success",
           });
         },
         err => {
-          console.error("Failed to copy: ", err); // Failure
+          console.error("Failed to copy: ", err);
         },
       );
       setMenuState(null);
@@ -77,8 +90,6 @@ export function ContextMenuMap() {
   const menuHeight = 160;
   const flipX = menuState.position.x + menuWidth > window.innerWidth;
   const flipY = menuState.position.y + menuHeight > window.innerHeight;
-
-  const { lat, lng } = menuState.latlng;
 
   return (
     <div
