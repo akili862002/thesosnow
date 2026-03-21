@@ -7,11 +7,16 @@ import {
 } from "./location.dto";
 import { and, eq, ilike, SQL, desc, asc, or, exists } from "drizzle-orm";
 import type { WsServer } from "../../ws/ws-server";
+import { MapClient } from "../../libs/map";
+import { openai } from "../../libs/openai";
+import { Victim } from "../../../../db/schemas/victim.schema";
+import { Location } from "../../../../db/schemas/location.schema";
 
 export class LocationService {
   constructor(
     private readonly db: Database,
     private readonly wsServer: WsServer,
+    private readonly mapClient: MapClient,
   ) {}
 
   async findMany(input: FindManyLocationsWhereInputDto) {
@@ -53,7 +58,7 @@ export class LocationService {
       orderBy = sortMapping[input.sort];
     }
 
-    return this.db.query.location.findMany({
+    const locations = await this.db.query.location.findMany({
       where: whereClause.length > 0 ? and(...whereClause) : undefined,
       orderBy: orderBy ? [orderBy] : undefined,
       with: {
@@ -63,6 +68,26 @@ export class LocationService {
           },
         },
       },
+    });
+
+    return locations.map(location => {
+      let title = "Cần cứu hộ";
+      if (location.emergencyLevel === "critical") {
+        title = "Cực kỳ nguy cấp";
+      } else if (location.emergencyLevel === "high") {
+        title = "Rất nguy cấp";
+      } else if (location.emergencyLevel === "medium") {
+        title = "Cần hỗ trợ";
+      }
+
+      return {
+        title,
+        ...location,
+        victims: location.victims.map(victim => ({
+          ...victim,
+          tags: victim.tags.map(tag => tag.name),
+        })),
+      };
     });
   }
 
@@ -76,6 +101,12 @@ export class LocationService {
   }
 
   async create(input: CreateLocationInputDto) {
+    const geocode = await this.mapClient.reverseGeocode(input.lat, input.lng);
+    if (geocode) {
+      input.lat = geocode.results[0].geometry.location.lat;
+      input.lng = geocode.results[0].geometry.location.lng;
+      input.address = geocode.results[0].formatted_address;
+    }
     const result = await this.db.transaction(async tx => {
       const [createdLocation] = await tx
         .insert(tables.location)
@@ -88,22 +119,51 @@ export class LocationService {
         })
         .returning();
 
-      const [createdVictim] = await tx
+      const createdVictims = await tx
         .insert(tables.victim)
-        .values({
-          ...input.victim,
-          locationId: createdLocation.id,
-        })
+        .values(
+          input.victims.map(v => ({
+            ...v,
+            locationId: createdLocation.id,
+          })),
+        )
         .returning();
 
       return {
-        victim: createdVictim,
+        victims: createdVictims,
         location: createdLocation,
       };
     });
 
     this.wsServer.emitLocationModified();
+    this.generateSummary(result.location, result.victims);
+
     return result;
+  }
+
+  async generateSummary(location: Location, victims: Victim[]) {
+    const summary = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "user",
+          content: `Dưới đây là thông tin một ca cứu hộ. Hãy viết một câu tóm tắt ngắn gọn (1 câu, tối đa 15 từ) về tình trạng khẩn cấp từ dữ liệu sau (KHÔNG nêu địa chỉ, không nêu chi tiết cá nhân), chỉ nhấn mạnh mức độ khẩn cấp hoặc loại sự cố cần cứu trợ. Lưu ý: Chỉ trả về đúng nội dung câu tóm tắt, không thêm bất kỳ phần mở đầu hay kết luận nào.
+Dữ liệu:
+${JSON.stringify({ location, victims })}
+Ví dụ đầu ra: 
+- "Có 1 người bị tai nạn và cần cứu hộ"
+- "Có người đang bị thương nặng cần cứu giúp"
+- "Trường hợp cấp cứu y tế tại hiện trường"
+`,
+        },
+      ],
+    });
+    await this.db
+      .update(tables.location)
+      .set({ summary: summary.choices[0].message.content })
+      .where(eq(tables.location.id, location.id));
+
+    this.wsServer.emitLocationModified();
   }
 
   async update(input: UpdateLocationInputDto) {

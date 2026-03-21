@@ -11,8 +11,8 @@ import { RescuePlanService } from "./modules/rescue-plan/rescue-plan.service";
 import { WebhookService } from "./modules/webhook/webhook.service";
 import { mapClient } from "./libs/map";
 
-const victimService = new VictimService(db, wsServer);
-const locationService = new LocationService(db, wsServer);
+const victimService = new VictimService(db, wsServer, mapClient);
+const locationService = new LocationService(db, wsServer, mapClient);
 const markerService = new MarkerService(db, wsServer);
 const vehicleService = new VehicleService(db, wsServer);
 const rescuerService = new RescuerService(db, wsServer);

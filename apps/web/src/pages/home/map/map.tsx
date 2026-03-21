@@ -30,7 +30,7 @@ export const Map: React.FC<PropsWithChildren<{}>> = () => {
 
   return (
     <>
-      <div className="grid relative z-0 grid-cols-[342px_1fr] h-[calc(100vh-var(--height-header))] w-full font-sans text-slate-800 overflow-hidden">
+      <div className="grid relative z-0 grid-cols-[442px_1fr] h-[calc(100vh-var(--height-header))] w-full font-sans text-slate-800 overflow-hidden">
         <Sidebar />
         <div className="relative w-full h-full">
           <ReactMap

@@ -1,6 +1,14 @@
 import { cn } from "@/lib/utils";
 import { paths } from "@/paths";
-import { Map, MessagesSquare, Shield, Users, Car, ClipboardList } from "lucide-react";
+import {
+  Map,
+  MessagesSquare,
+  Shield,
+  Users,
+  Car,
+  ClipboardList,
+  Helicopter,
+} from "lucide-react";
 import type React from "react";
 import { type PropsWithChildren } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -36,16 +44,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             path={paths.victims()}
           />
           <NavButton
-            icon={<Car />}
-            title="Vehicles"
-            active={pathname.startsWith(paths.vehicles())}
-            path={paths.vehicles()}
-          />
-          <NavButton
             icon={<Shield />}
             title="Rescuers"
             active={pathname.startsWith(paths.rescuers())}
             path={paths.rescuers()}
+          />
+          <NavButton
+            icon={<Helicopter />}
+            title="Vehicles"
+            active={pathname.startsWith(paths.vehicles())}
+            path={paths.vehicles()}
           />
           <NavButton
             icon={<ClipboardList />}

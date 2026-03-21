@@ -25,6 +25,8 @@ export const victim = pgTable("victim", {
   ...timestamps,
 });
 
+export type Victim = typeof victim.$inferSelect;
+
 export const victimTag = pgTable("victim_tag", {
   id: uuid("id").primaryKey().defaultRandom(),
   victimId: uuid("victim_id").references(() => victim.id, {

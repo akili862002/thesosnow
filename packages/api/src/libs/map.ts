@@ -13,6 +13,20 @@ class MapClient {
     const data = (await response.json()) as GoongGeocodeResponse;
     return data;
   };
+
+  reverseGeocode = async (
+    lat: number,
+    lng: number,
+  ): Promise<GoongReverseGeocodeResponse> => {
+    const response = await fetch(
+      `https://rsapi.goong.io/Geocode?latlng=${lat},${lng}&api_key=${env.GOONG_MAP_API_KEY}`,
+    );
+    if (!response.ok) {
+      throw new Error("Failed to fetch reverse geocode data from Goong API");
+    }
+    const data = (await response.json()) as GoongReverseGeocodeResponse;
+    return data;
+  };
 }
 
 export const mapClient = new MapClient();
@@ -58,5 +72,26 @@ export interface GoongGeocodeResult {
 
 export interface GoongGeocodeResponse {
   results: GoongGeocodeResult[];
+  status: string;
+}
+
+export interface GoongReverseGeocodeResult {
+  address_components: GoongAddressComponent[];
+  formatted_address: string;
+  geometry: {
+    location: {
+      lat: number;
+      lng: number;
+    };
+  };
+  place_id: string;
+  reference: string;
+  plus_code: GoongPlusCode;
+  types: string[];
+}
+
+export interface GoongReverseGeocodeResponse {
+  plus_code: Record<string, unknown>;
+  results: GoongReverseGeocodeResult[];
   status: string;
 }

@@ -36,14 +36,18 @@ export const createLocationInputDto = z.object({
   lng: z.number(),
   address: z.string().optional(),
   formattedAddress: z.string().optional(),
-  victim: z.object({
-    fullname: z.string(),
-    phone: z.string().optional(),
-    phone2: z.string().optional(),
-    email: z.string().optional(),
-    age: z.number().optional(),
-    gender: z.enum(tables.genderEnum.enumValues).optional(),
-  }),
+  victims: z
+    .array(
+      z.object({
+        fullname: z.string(),
+        phone: z.string().optional(),
+        phone2: z.string().optional(),
+        email: z.string().optional(),
+        age: z.number().optional(),
+        gender: z.enum(tables.genderEnum.enumValues).optional(),
+      }),
+    )
+    .min(1),
 });
 
 export type CreateLocationInputDto = z.infer<typeof createLocationInputDto>;

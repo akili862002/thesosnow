@@ -1,7 +1,7 @@
 import { useAppContext } from "../../app.context";
 import { Tabs, TabsList, TabsTab } from "@/components/ui/tabs";
 import { useState } from "react";
-import { VictimTab } from "./victims.tab";
+import { LocationsTab } from "./locations.tab";
 import { MarkerTab } from "./markers.tab";
 import { VehicleTab } from "./vehicles.tab";
 
@@ -23,7 +23,7 @@ export const Sidebar: React.FC = () => {
           </div>
         </Tabs>
       </div>
-      {tab === "victims" && <VictimTab />}
+      {tab === "victims" && <LocationsTab />}
       {tab === "markers" && <MarkerTab />}
       {tab === "vehicles" && <VehicleTab />}
     </div>

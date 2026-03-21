@@ -12,7 +12,12 @@ import { EventEmitter } from "events";
 import { api } from "@/trpc/react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, type SubmitHandler, useForm } from "react-hook-form";
+import {
+  Controller,
+  type SubmitHandler,
+  useFieldArray,
+  useForm,
+} from "react-hook-form";
 import { GenderEnumValues } from "@repo/api/share";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { TextField } from "@/components/form/text-field";
@@ -24,7 +29,7 @@ import {
   ToggleGroup,
   ToggleGroupSeparator,
 } from "@/components/ui/toggle-group";
-import { AlertCircle, AlertTriangle } from "lucide-react";
+import { AlertCircle, AlertTriangle, Plus, Trash2 } from "lucide-react";
 import { Field } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 
@@ -38,18 +43,20 @@ export type OpenArgs = {
 const genderEnumValues = ["male", "female", "other"] satisfies GenderEnumValues;
 const emergencyLevelEnumValues = ["critical", "high", "medium"];
 
+const victimSchema = z.object({
+  fullname: z.string({ message: "Full name is required" }).min(1),
+  phone: z.string().optional(),
+  phone2: z.string().optional(),
+  email: z.string().optional(),
+  age: z.string().optional(),
+  gender: z.enum(genderEnumValues).optional(),
+});
+
 export const schema = z.object({
   note: z.string().optional(),
   address: z.string().optional(),
   emergencyLevel: z.enum(emergencyLevelEnumValues).optional(),
-  victim: z.object({
-    fullname: z.string({ message: "Full name is required" }).min(1),
-    phone: z.string().optional(),
-    phone2: z.string().optional(),
-    email: z.string().optional(),
-    age: z.string().optional(),
-    gender: z.enum(genderEnumValues).optional(),
-  }),
+  victims: z.array(victimSchema).min(1),
 });
 
 type Values = z.infer<typeof schema>;
@@ -57,21 +64,28 @@ type Values = z.infer<typeof schema>;
 export const CreateLocationModal: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [args, setArgs] = useState<OpenArgs | null>(null);
+  const emptyVictim = {
+    fullname: "",
+    phone: undefined,
+    phone2: undefined,
+    email: undefined,
+    age: undefined as any,
+    gender: undefined,
+  };
+
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
       note: "",
       address: undefined,
       emergencyLevel: "medium",
-      victim: {
-        fullname: undefined,
-        phone: undefined,
-        phone2: undefined,
-        email: undefined,
-        age: undefined as any,
-        gender: undefined,
-      },
+      victims: [emptyVictim],
     },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "victims",
   });
 
   const createLocationMutation = api.location.create.useMutation({
@@ -100,18 +114,17 @@ export const CreateLocationModal: React.FC = () => {
   };
 
   const handleSubmit: SubmitHandler<Values> = async values => {
-    console.log(values);
     if (!args) return;
 
     createLocationMutation.mutate({
-      victim: {
-        fullname: values.victim.fullname,
-        phone: values.victim.phone,
-        phone2: values.victim.phone2,
-        email: values.victim.email,
-        age: values.victim.age ? parseInt(values.victim.age) : undefined,
-        gender: values.victim.gender,
-      },
+      victims: values.victims.map(v => ({
+        fullname: v.fullname,
+        phone: v.phone,
+        phone2: v.phone2,
+        email: v.email,
+        age: v.age ? parseInt(v.age) : undefined,
+        gender: v.gender,
+      })),
       emergencyLevel: values.emergencyLevel as any,
       lat: args.lat,
       lng: args.lng,
@@ -138,43 +151,6 @@ export const CreateLocationModal: React.FC = () => {
                   </AlertDescription>
                 </Alert>
               )}
-              <Controller
-                name="victim.fullname"
-                control={form.control}
-                render={props => (
-                  <TextField
-                    autoFocus
-                    label="Full name"
-                    placeholder="e.g Nguyen Van A"
-                    required
-                    {...props}
-                  />
-                )}
-              />
-              <div className="grid grid-cols-2 gap-4">
-                <Controller
-                  name="victim.phone"
-                  control={form.control}
-                  render={props => (
-                    <TextField
-                      label="Phone"
-                      placeholder="e.g 0901234567"
-                      {...props}
-                    />
-                  )}
-                />
-                <Controller
-                  name="victim.phone2"
-                  control={form.control}
-                  render={props => (
-                    <TextField
-                      label="Secondary Phone"
-                      placeholder="e.g 0901234568"
-                      {...props}
-                    />
-                  )}
-                />
-              </div>
               <div className="mt-2">
                 <Controller
                   name="emergencyLevel"
@@ -213,44 +189,7 @@ export const CreateLocationModal: React.FC = () => {
                   )}
                 />
               </div>
-              <hr className="my-4" />
-              <Controller
-                name="victim.email"
-                control={form.control}
-                render={props => (
-                  <TextField
-                    label="Email"
-                    placeholder="e.g example@example.com"
-                    {...props}
-                  />
-                )}
-              />
-              <div className="grid grid-cols-2 gap-4">
-                <Controller
-                  name="victim.age"
-                  control={form.control}
-                  render={props => (
-                    <TextField label="Age" placeholder="e.g 20" {...props} />
-                  )}
-                />
-                <Controller
-                  name="victim.gender"
-                  control={form.control}
-                  render={props => (
-                    <SelectField
-                      label="Gender"
-                      placeholder="Select a gender"
-                      options={genderEnumValues.map(gender => ({
-                        label: capitalize(gender),
-                        value: gender,
-                      }))}
-                      {...props}
-                    />
-                  )}
-                />
-              </div>
 
-              {/* Facebook URL not in schema, skipping for now unless added */}
               <Controller
                 name="note"
                 control={form.control}
@@ -258,6 +197,125 @@ export const CreateLocationModal: React.FC = () => {
                   <TextField label="Note" placeholder="Optional" {...props} />
                 )}
               />
+
+              <hr className="my-4" />
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label className="text-base font-semibold">
+                    Victims ({fields.length})
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => append(emptyVictim)}
+                  >
+                    <Plus className="size-4 mr-1" />
+                    Add more victim
+                  </Button>
+                </div>
+
+                {fields.map((field, index) => (
+                  <div
+                    key={field.id}
+                    className="rounded-lg border p-4 space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-muted-foreground">
+                        Victim #{index + 1}
+                      </span>
+                      {fields.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => remove(index)}
+                        >
+                          <Trash2 className="size-4 text-destructive" />
+                        </Button>
+                      )}
+                    </div>
+
+                    <Controller
+                      name={`victims.${index}.fullname`}
+                      control={form.control}
+                      render={props => (
+                        <TextField
+                          autoFocus={index === 0}
+                          label="Full name"
+                          placeholder="e.g Nguyen Van A"
+                          required
+                          {...props}
+                        />
+                      )}
+                    />
+                    <div className="grid grid-cols-2 gap-3">
+                      <Controller
+                        name={`victims.${index}.phone`}
+                        control={form.control}
+                        render={props => (
+                          <TextField
+                            label="Phone"
+                            placeholder="e.g 0901234567"
+                            {...props}
+                          />
+                        )}
+                      />
+                      <Controller
+                        name={`victims.${index}.phone2`}
+                        control={form.control}
+                        render={props => (
+                          <TextField
+                            label="Secondary Phone"
+                            placeholder="e.g 0901234568"
+                            {...props}
+                          />
+                        )}
+                      />
+                    </div>
+                    <Controller
+                      name={`victims.${index}.email`}
+                      control={form.control}
+                      render={props => (
+                        <TextField
+                          label="Email"
+                          placeholder="e.g example@example.com"
+                          {...props}
+                        />
+                      )}
+                    />
+                    <div className="grid grid-cols-2 gap-3">
+                      <Controller
+                        name={`victims.${index}.age`}
+                        control={form.control}
+                        render={props => (
+                          <TextField
+                            label="Age"
+                            placeholder="e.g 20"
+                            {...props}
+                          />
+                        )}
+                      />
+                      <Controller
+                        name={`victims.${index}.gender`}
+                        control={form.control}
+                        render={props => (
+                          <SelectField
+                            label="Gender"
+                            placeholder="Select a gender"
+                            options={genderEnumValues.map(gender => ({
+                              label: capitalize(gender),
+                              value: gender,
+                            }))}
+                            {...props}
+                          />
+                        )}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
               <p className="text-xs text-muted-foreground font-mono">
                 {args.lat.toFixed(6)}, {args.lng.toFixed(6)}
               </p>

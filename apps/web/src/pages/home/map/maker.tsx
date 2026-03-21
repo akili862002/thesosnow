@@ -32,7 +32,7 @@ export const Maker: React.FC<PropsWithChildren<MakerProps>> = ({ marker }) => {
         <img
           src={makers[marker.markType as keyof typeof makers]?.url}
           alt={marker.markType || ""}
-          className="drop-shadow-lg size-[18px]"
+          className="drop-shadow-lg size-8!"
         />
         {showTooltip && (marker.name || marker.note) && (
           <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-white px-2 py-1 rounded shadow text-xs whitespace-nowrap z-10">

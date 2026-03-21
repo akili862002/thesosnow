@@ -1,5 +1,5 @@
 {
-  "id": "51fd6826-9448-4520-bd38-3372804d8e1e",
+  "id": "363fef92-b424-4baa-b113-5b207f876e81",
   "prevId": "13ff1e18-fb03-4e8e-8d31-0ae7e18eea23",
   "version": "7",
   "dialect": "postgresql",
@@ -132,12 +132,8 @@
           "name": "location_label_id_label_id_fk",
           "tableFrom": "location",
           "tableTo": "label",
-          "columnsFrom": [
-            "label_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["label_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -237,245 +233,6 @@
       },
       "indexes": {},
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.rescue_plan": {
-      "name": "rescue_plan",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "title": {
-          "name": "title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "status": {
-          "name": "status",
-          "type": "rescue_plan_status",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'draft'"
-        },
-        "priority": {
-          "name": "priority",
-          "type": "rescue_plan_priority",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'medium'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.rescue_plan_rescuer": {
-      "name": "rescue_plan_rescuer",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "plan_id": {
-          "name": "plan_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rescuer_id": {
-          "name": "rescuer_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "rescue_plan_rescuer_plan_id_rescue_plan_id_fk": {
-          "name": "rescue_plan_rescuer_plan_id_rescue_plan_id_fk",
-          "tableFrom": "rescue_plan_rescuer",
-          "tableTo": "rescue_plan",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "rescue_plan_rescuer_rescuer_id_rescuer_id_fk": {
-          "name": "rescue_plan_rescuer_rescuer_id_rescuer_id_fk",
-          "tableFrom": "rescue_plan_rescuer",
-          "tableTo": "rescuer",
-          "columnsFrom": [
-            "rescuer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.rescue_plan_vehicle": {
-      "name": "rescue_plan_vehicle",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "plan_id": {
-          "name": "plan_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "vehicle_id": {
-          "name": "vehicle_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "rescue_plan_vehicle_plan_id_rescue_plan_id_fk": {
-          "name": "rescue_plan_vehicle_plan_id_rescue_plan_id_fk",
-          "tableFrom": "rescue_plan_vehicle",
-          "tableTo": "rescue_plan",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "rescue_plan_vehicle_vehicle_id_vehicle_id_fk": {
-          "name": "rescue_plan_vehicle_vehicle_id_vehicle_id_fk",
-          "tableFrom": "rescue_plan_vehicle",
-          "tableTo": "vehicle",
-          "columnsFrom": [
-            "vehicle_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.rescue_plan_victim": {
-      "name": "rescue_plan_victim",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "plan_id": {
-          "name": "plan_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "victim_id": {
-          "name": "victim_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "rescue_plan_victim_plan_id_rescue_plan_id_fk": {
-          "name": "rescue_plan_victim_plan_id_rescue_plan_id_fk",
-          "tableFrom": "rescue_plan_victim",
-          "tableTo": "rescue_plan",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "rescue_plan_victim_victim_id_victim_id_fk": {
-          "name": "rescue_plan_victim_victim_id_victim_id_fk",
-          "tableFrom": "rescue_plan_victim",
-          "tableTo": "victim",
-          "columnsFrom": [
-            "victim_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -749,12 +506,8 @@
           "name": "victim_location_id_location_id_fk",
           "tableFrom": "victim",
           "tableTo": "location",
-          "columnsFrom": [
-            "location_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["location_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -764,9 +517,7 @@
         "victim_phone_unique": {
           "name": "victim_phone_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "phone"
-          ]
+          "columns": ["phone"]
         }
       },
       "policies": {},
@@ -835,12 +586,8 @@
           "name": "victim_tag_victim_id_victim_id_fk",
           "tableFrom": "victim_tag",
           "tableTo": "victim",
-          "columnsFrom": [
-            "victim_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["victim_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -856,49 +603,17 @@
     "public.emergency_level": {
       "name": "emergency_level",
       "schema": "public",
-      "values": [
-        "critical",
-        "high",
-        "medium"
-      ]
+      "values": ["critical", "high", "medium"]
     },
     "public.marker_type": {
       "name": "marker_type",
       "schema": "public",
-      "values": [
-        "mark",
-        "area"
-      ]
-    },
-    "public.rescue_plan_priority": {
-      "name": "rescue_plan_priority",
-      "schema": "public",
-      "values": [
-        "low",
-        "medium",
-        "high",
-        "critical"
-      ]
-    },
-    "public.rescue_plan_status": {
-      "name": "rescue_plan_status",
-      "schema": "public",
-      "values": [
-        "draft",
-        "active",
-        "completed",
-        "cancelled"
-      ]
+      "values": ["mark", "area"]
     },
     "public.rescuer_experience_level": {
       "name": "rescuer_experience_level",
       "schema": "public",
-      "values": [
-        "junior",
-        "intermediate",
-        "senior",
-        "lead"
-      ]
+      "values": ["junior", "intermediate", "senior", "lead"]
     },
     "public.rescuer_role": {
       "name": "rescuer_role",
@@ -915,21 +630,12 @@
     "public.rescuer_status": {
       "name": "rescuer_status",
       "schema": "public",
-      "values": [
-        "available",
-        "on_mission",
-        "off_duty",
-        "injured"
-      ]
+      "values": ["available", "on_mission", "off_duty", "injured"]
     },
     "public.gender": {
       "name": "gender",
       "schema": "public",
-      "values": [
-        "male",
-        "female",
-        "other"
-      ]
+      "values": ["male", "female", "other"]
     }
   },
   "schemas": {},
