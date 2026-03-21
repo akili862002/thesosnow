@@ -40,7 +40,7 @@ export default function VictimsPage() {
   const deleteVictimMutation = api.victim.delete.useMutation({
     onSuccess: () => {
       toastManager.add({
-        title: "Victim deleted successfully",
+        title: "Đã xóa nạn nhân",
         type: "success",
       });
       utils.victim.findMany.invalidate();
@@ -48,7 +48,7 @@ export default function VictimsPage() {
     },
     onError: error => {
       toastManager.add({
-        title: "Failed to delete victim",
+        title: "Xóa nạn nhân thất bại",
         description: error.message,
         type: "error",
       });
@@ -62,15 +62,15 @@ export default function VictimsPage() {
     <DashboardLayout>
       <div className="p-4 space-y-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Victims</h1>
+          <h1 className="text-2xl font-bold">Nạn nhân</h1>
           <div className="flex items-center gap-4">
             <Input
-              placeholder="Search by name or phone..."
+              placeholder="Tìm theo tên hoặc số điện thoại..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-64"
             />
-            <Button onClick={() => openVictimModal()}>Create Victim</Button>
+            <Button onClick={() => openVictimModal()}>Thêm nạn nhân</Button>
           </div>
         </div>
 
@@ -79,20 +79,20 @@ export default function VictimsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Phone</TableHead>
+                  <TableHead>Họ tên</TableHead>
+                  <TableHead>Điện thoại</TableHead>
                   <TableHead>Email</TableHead>
-                  <TableHead>Age</TableHead>
-                  <TableHead>Gender</TableHead>
-                  <TableHead>Address</TableHead>
-                  <TableHead>Tags</TableHead>
+                  <TableHead>Tuổi</TableHead>
+                  <TableHead>Giới tính</TableHead>
+                  <TableHead>Địa chỉ</TableHead>
+                  <TableHead>Nhãn</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {victimsQuery.isLoading ? (
                   <TableRow>
                     <TableCell colSpan={7} className="text-center py-8">
-                      Loading...
+                      Đang tải...
                     </TableCell>
                   </TableRow>
                 ) : victims.length === 0 ? (
@@ -101,7 +101,7 @@ export default function VictimsPage() {
                       colSpan={7}
                       className="text-center py-8 text-muted-foreground"
                     >
-                      No victims found
+                      Không tìm thấy nạn nhân
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -172,22 +172,21 @@ export default function VictimsPage() {
       <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>Bạn có chắc chắn không?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the victim
-              record and remove their data from our servers.
+              Hành động này không thể hoàn tác. Thông tin nạn nhân sẽ bị xóa vĩnh viễn khỏi hệ thống.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline">Cancel</Button>} />
-            <AlertDialogClose 
+            <AlertDialogClose render={<Button variant="outline">Hủy</Button>} />
+            <AlertDialogClose
               render={
                 <Button
                   variant="destructive"
                   onClick={() => deleteId && deleteVictimMutation.mutate({ id: deleteId })}
                   disabled={deleteVictimMutation.isPending}
                 >
-                  {deleteVictimMutation.isPending ? "Deleting..." : "Delete"}
+                  {deleteVictimMutation.isPending ? "Đang xóa..." : "Xóa"}
                 </Button>
               }
             />

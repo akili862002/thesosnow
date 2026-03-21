@@ -22,19 +22,19 @@ const events = new EventEmitter();
 export type OpenArgs = { rescuerId: string };
 
 const statusConfig: Record<string, { label: string; className: string }> = {
-  available: { label: "Available", className: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200" },
-  on_mission: { label: "On Mission", className: "bg-blue-50 text-blue-700 ring-1 ring-blue-200" },
-  off_duty: { label: "Off Duty", className: "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200" },
-  injured: { label: "Injured", className: "bg-red-50 text-red-700 ring-1 ring-red-200" },
+  available: { label: "Sẵn sàng", className: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200" },
+  on_mission: { label: "Đang làm nhiệm vụ", className: "bg-blue-50 text-blue-700 ring-1 ring-blue-200" },
+  off_duty: { label: "Nghỉ phép", className: "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200" },
+  injured: { label: "Bị thương", className: "bg-red-50 text-red-700 ring-1 ring-red-200" },
 };
 
 const roleLabels: Record<string, string> = {
-  medic: "Medic",
-  diver: "Diver",
-  firefighter: "Firefighter",
-  mountain_rescue: "Mountain Rescue",
-  logistics: "Logistics",
-  coordinator: "Coordinator",
+  medic: "Y tá / Cứu thương",
+  diver: "Thợ lặn",
+  firefighter: "Lính cứu hỏa",
+  mountain_rescue: "Cứu hộ núi",
+  logistics: "Hậu cần",
+  coordinator: "Điều phối viên",
 };
 
 
@@ -105,12 +105,12 @@ export const RescuerDetailModal: React.FC = () => {
     try {
       const url = await uploadAvatar(pendingFile);
       await updateMutation.mutateAsync({ id: rescuerId, data: { avatarUrl: url } });
-      toastManager.add({ title: "Photo updated", type: "success" });
+      toastManager.add({ title: "Đã cập nhật ảnh đại diện", type: "success" });
       cancelPreview();
     } catch (err: any) {
       toastManager.add({
-        title: "Upload failed",
-        description: err?.message ?? "Unknown error",
+        title: "Tải lên thất bại",
+        description: err?.message ?? "Lỗi không xác định",
         type: "error",
       });
     } finally {
@@ -131,11 +131,11 @@ export const RescuerDetailModal: React.FC = () => {
 
         {rescuerQuery.isLoading ? (
           <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
-            Loading…
+            Đang tải…
           </div>
         ) : !rescuer ? (
           <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
-            Rescuer not found.
+            Không tìm thấy cứu hộ viên.
           </div>
         ) : (
           <ScrollArea className="flex-1">
@@ -184,11 +184,11 @@ export const RescuerDetailModal: React.FC = () => {
                       {uploading
                         ? <Loader2 className="size-3.5 animate-spin" />
                         : <Check className="size-3.5" />}
-                      {uploading ? "Uploading…" : "Save photo"}
+                      {uploading ? "Đang tải lên…" : "Lưu ảnh"}
                     </Button>
                     <Button size="sm" variant="outline" onClick={cancelPreview} disabled={uploading} className="gap-1.5 h-8 text-xs">
                       <X className="size-3.5" />
-                      Cancel
+                      Hủy
                     </Button>
                   </div>
                 ) : (
@@ -220,19 +220,19 @@ export const RescuerDetailModal: React.FC = () => {
             {/* Info sections */}
             <div className="px-6 py-5 space-y-6">
               {/* Contact */}
-              <Section title="Contact">
+              <Section title="Liên hệ">
                 <InfoGrid>
-                  <InfoRow label="Phone" value={rescuer.phone} />
-                  <InfoRow label="Alt. Phone" value={rescuer.secondaryPhone} />
+                  <InfoRow label="Điện thoại" value={rescuer.phone} />
+                  <InfoRow label="Điện thoại phụ" value={rescuer.secondaryPhone} />
                   <InfoRow label="Email" value={rescuer.email} />
-                  <InfoRow label="Address" value={rescuer.address} wrap />
-                  <InfoRow label="Region" value={rescuer.region} />
+                  <InfoRow label="Địa chỉ" value={rescuer.address} wrap />
+                  <InfoRow label="Khu vực" value={rescuer.region} />
                 </InfoGrid>
               </Section>
 
               {/* Notes */}
               {rescuer.note && (
-                <Section title="Notes">
+                <Section title="Ghi chú">
                   <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
                     {rescuer.note}
                   </p>

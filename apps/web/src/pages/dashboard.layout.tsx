@@ -32,37 +32,37 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         <nav className="w-sidebar border-r h-full shrink-0 flex flex-col items-center py-2 gap-4">
           <NavButton
             icon={<Map />}
-            title="Map"
+            title="Bản đồ"
             active={pathname === paths.home()}
             path={paths.home()}
           />
           <NavButton
             icon={<Users />}
-            title="Victims"
+            title="Nạn nhân"
             active={pathname.startsWith(paths.victims())}
             path={paths.victims()}
           />
           <NavButton
             icon={<Shield />}
-            title="Rescuers"
+            title="Cứu hộ"
             active={pathname.startsWith(paths.rescuers())}
             path={paths.rescuers()}
           />
           <NavButton
             icon={<Helicopter />}
-            title="Vehicles"
+            title="Ph Tiện"
             active={pathname.startsWith(paths.vehicles())}
             path={paths.vehicles()}
           />
           <NavButton
             icon={<ClipboardList />}
-            title="Plans"
+            title="Kế hoạch"
             active={pathname.startsWith(paths.rescuePlans())}
             path={paths.rescuePlans()}
           />
           <NavButton
             icon={<MessagesSquare />}
-            title="Calls"
+            title="Cuộc gọi"
             active={pathname.startsWith(paths.conversations())}
             path={paths.conversations()}
           />

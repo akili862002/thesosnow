@@ -62,10 +62,10 @@ export const ConversationDetailModal = () => {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetPopup side="right" className="max-w-lg">
         <SheetHeader>
-          <SheetTitle>Conversation Details</SheetTitle>
+          <SheetTitle>Chi tiết hội thoại</SheetTitle>
           {conversation && (
             <SheetDescription className="flex items-center gap-2">
-              <span>{conversation.agentName || "Unknown Agent"}</span>
+              <span>{conversation.agentName || "Trợ lý không xác định"}</span>
               <Badge variant={getStatusVariant(conversation.status) as any}>
                 {conversation.status}
               </Badge>
@@ -84,8 +84,8 @@ export const ConversationDetailModal = () => {
               <Tabs className="">
                 <div className="border-b">
                   <TabsList variant="underline">
-                    <TabsTab value="summary">Overview</TabsTab>
-                    <TabsTab value="transcript">Transcript</TabsTab>
+                    <TabsTab value="summary">Tổng quan</TabsTab>
+                    <TabsTab value="transcript">Nội dung</TabsTab>
                   </TabsList>
                 </div>
                 <TabsContent value="summary">
@@ -98,7 +98,7 @@ export const ConversationDetailModal = () => {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Failed to load conversation.
+              Không thể tải cuộc hội thoại.
             </p>
           )}
         </SheetPanel>
@@ -117,14 +117,14 @@ const SummaryTab: React.FC<
   return (
     <div className="space-y-6 mt-6">
       <section>
-        <h3 className="text-sm font-semibold">Summary</h3>
+        <h3 className="text-sm font-semibold">Tóm tắt</h3>
         <p className="text-sm mt-1">
           {conversation.analysis?.transcriptSummary}
         </p>
       </section>
       <hr className="my-4" />
       <section>
-        <h3 className="text-sm font-semibold">Information</h3>
+        <h3 className="text-sm font-semibold">Thông tin thu thập</h3>
         <div className="w-full gap-2 p-2 border rounded-md mt-1 divide-y">
           {conversation?.analysis?.dataCollectionResultsList?.map(result => (
             <div className="p-2">
@@ -146,7 +146,7 @@ const SummaryTab: React.FC<
       </section>
       <hr className="my-4" />
       <section>
-        <h3 className="text-sm font-semibold">Date</h3>
+        <h3 className="text-sm font-semibold">Thời gian</h3>
         <p className="text-sm mt-1">
           {prettyDate(
             new Date(conversation.metadata?.startTimeUnixSecs * 1000),
@@ -155,9 +155,9 @@ const SummaryTab: React.FC<
       </section>
       <hr className="my-4" />
       <section>
-        <h3 className="text-sm font-semibold">Duration</h3>
+        <h3 className="text-sm font-semibold">Thời lượng</h3>
         <p className="text-sm mt-1">
-          {conversation.metadata.callDurationSecs} seconds
+          {conversation.metadata.callDurationSecs} giây
         </p>
       </section>
     </div>
@@ -169,11 +169,11 @@ const TranscriptTab: React.FC<{ conversation: Conversation }> = ({
 }) => {
   return (
     <div className="space-y-3 max-h-[calc(100vh-84px-41px)] overflow-y-auto">
-      <h3 className="text-sm font-medium text-muted-foreground">Transcript</h3>
+      <h3 className="text-sm font-medium text-muted-foreground">Nội dung hội thoại</h3>
       <div className="space-y-3">
         {conversation.transcript.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No messages in this conversation.
+            Không có tin nhắn trong cuộc hội thoại này.
           </p>
         ) : (
           conversation.transcript.map((entry, index) => (
@@ -204,7 +204,7 @@ const TranscriptTab: React.FC<{ conversation: Conversation }> = ({
               >
                 {entry.message || (
                   <span className="italic text-muted-foreground">
-                    No message content
+                    Không có nội dung
                   </span>
                 )}
               </div>

@@ -52,7 +52,7 @@ export const CallPage: React.FC = () => {
       setAgentState("disconnected");
       if (error instanceof DOMException && error.name === "NotAllowedError") {
         setErrorMessage(
-          "Please enable microphone permissions in your browser.",
+          "Vui lòng cấp quyền sử dụng microphone trong trình duyệt.",
         );
       }
     }
@@ -84,12 +84,12 @@ export const CallPage: React.FC = () => {
     <div className="flex items-center justify-center bg-accent">
       <div className="w-full h-screen flex justify-between max-w-lg md:border-x flex-col items-center gap-6 p-8">
         <div className="flex flex-col items-center gap-2 text-center">
-          <h1 className="text-2xl font-semibold">SOS Emergency Call</h1>
+          <h1 className="text-2xl font-semibold">Gọi khẩn cấp SOS</h1>
           {errorMessage ? (
             <p className="text-sm text-destructive">{errorMessage}</p>
           ) : agentState === "disconnected" || agentState === null ? (
             <p className="text-base text-muted-foreground">
-              Tap to start voice call
+              Nhấn để bắt đầu cuộc gọi
             </p>
           ) : (
             <div className="flex items-center gap-2">
@@ -104,17 +104,17 @@ export const CallPage: React.FC = () => {
                 {isTransitioning ? (
                   agentState
                 ) : (
-                  <span className="text-green-600">Connected</span>
+                  <span className="text-green-600">Đã kết nối</span>
                 )}
               </span>
             </div>
           )}
           <div className="flex justify-center items-center flex-col mt-6">
             <div className="text-sm text-muted-foreground">
-              Your phone number
+              Số điện thoại của bạn
             </div>
             <input
-              placeholder="Your phone number"
+              placeholder="Số điện thoại"
               type="tel"
               value={phoneNumber}
               onChange={e => setPhoneNumber(e.target.value)}

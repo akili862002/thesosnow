@@ -98,11 +98,11 @@ export const LocationDetailModal = () => {
       <SheetContent>
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
-            <MapPin className="size-5 text-slate-500" />
-            Location details
+            <User className="size-5 text-slate-500" />
+            Chi tiết vị trí
           </SheetTitle>
           <SheetDescription>
-            View information for this location and its victims.
+            Xem thông tin vị trí và các nạn nhân liên quan.
           </SheetDescription>
         </SheetHeader>
         <SheetPanel className="space-y-4">
@@ -118,9 +118,7 @@ export const LocationDetailModal = () => {
             <>
               {/* Emergency level + header */}
               {emergency && (
-                <div
-                  className={`rounded-lg border p-3 ${emergency.accent}`}
-                >
+                <div className={`rounded-lg border p-3 ${emergency.accent}`}>
                   <div className="flex items-center gap-2">
                     <emergency.icon className={`size-4 ${emergency.text}`} />
                     <Badge variant={emergency.badge} size="sm">
@@ -128,7 +126,9 @@ export const LocationDetailModal = () => {
                     </Badge>
                   </div>
                   {location.summary && (
-                    <p className={`mt-1.5 text-sm font-medium ${emergency.text}`}>
+                    <p
+                      className={`mt-1.5 text-sm font-medium ${emergency.text}`}
+                    >
                       {location.summary}
                     </p>
                   )}

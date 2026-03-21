@@ -22,7 +22,6 @@ import { GenderEnumValues } from "@repo/api/share";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { TextField } from "@/components/form/text-field";
 import { SelectField } from "@/components/form/select-field";
-import { capitalize } from "@/lib/text";
 import { toastManager } from "@/components/ui/toast";
 import {
   Toggle,
@@ -135,9 +134,9 @@ export const CreateLocationModal: React.FC = () => {
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Add victim</SheetTitle>
+          <SheetTitle>Thêm nạn nhân</SheetTitle>
           <SheetDescription>
-            Enter victim details for this location.
+            Nhập thông tin nạn nhân cho vị trí này.
           </SheetDescription>
         </SheetHeader>
         {args && (
@@ -145,7 +144,7 @@ export const CreateLocationModal: React.FC = () => {
             <SheetPanel className="space-y-4">
               {createLocationMutation.isError && (
                 <Alert>
-                  <AlertTitle>Failed to create location</AlertTitle>
+                  <AlertTitle>Tạo vị trí thất bại</AlertTitle>
                   <AlertDescription>
                     {createLocationMutation.error.message}
                   </AlertDescription>
@@ -157,7 +156,7 @@ export const CreateLocationModal: React.FC = () => {
                   control={form.control}
                   render={props => (
                     <Field>
-                      <Label>Emergency Level</Label>
+                      <Label>Mức độ khẩn cấp</Label>
                       <ToggleGroup
                         value={[props.field.value as string]}
                         onValueChange={val => props.field.onChange(val[0])}
@@ -169,7 +168,7 @@ export const CreateLocationModal: React.FC = () => {
                           value="critical"
                         >
                           <AlertCircle className="size-4" />
-                          Critical
+                          Khẩn cấp
                         </Toggle>
                         <ToggleGroupSeparator />
                         <Toggle
@@ -178,11 +177,11 @@ export const CreateLocationModal: React.FC = () => {
                           value="high"
                         >
                           <AlertTriangle className="size-4" />
-                          High
+                          Cao
                         </Toggle>
                         <ToggleGroupSeparator />
                         <Toggle aria-label="Toggle medium" value="medium">
-                          Medium
+                          Trung bình
                         </Toggle>
                       </ToggleGroup>
                     </Field>
@@ -194,7 +193,11 @@ export const CreateLocationModal: React.FC = () => {
                 name="note"
                 control={form.control}
                 render={props => (
-                  <TextField label="Note" placeholder="Optional" {...props} />
+                  <TextField
+                    label="Ghi chú"
+                    placeholder="Tùy chọn"
+                    {...props}
+                  />
                 )}
               />
 
@@ -203,7 +206,7 @@ export const CreateLocationModal: React.FC = () => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <Label className="text-base font-semibold">
-                    Victims ({fields.length})
+                    Nạn nhân ({fields.length})
                   </Label>
                   <Button
                     type="button"
@@ -212,7 +215,7 @@ export const CreateLocationModal: React.FC = () => {
                     onClick={() => append(emptyVictim)}
                   >
                     <Plus className="size-4 mr-1" />
-                    Add more victim
+                    Thêm nạn nhân
                   </Button>
                 </div>
 
@@ -243,8 +246,8 @@ export const CreateLocationModal: React.FC = () => {
                       render={props => (
                         <TextField
                           autoFocus={index === 0}
-                          label="Full name"
-                          placeholder="e.g Nguyen Van A"
+                          label="Họ và tên"
+                          placeholder="VD: Nguyễn Văn A"
                           required
                           {...props}
                         />
@@ -256,8 +259,8 @@ export const CreateLocationModal: React.FC = () => {
                         control={form.control}
                         render={props => (
                           <TextField
-                            label="Phone"
-                            placeholder="e.g 0901234567"
+                            label="Điện thoại"
+                            placeholder="VD: 0901234567"
                             {...props}
                           />
                         )}
@@ -267,8 +270,8 @@ export const CreateLocationModal: React.FC = () => {
                         control={form.control}
                         render={props => (
                           <TextField
-                            label="Secondary Phone"
-                            placeholder="e.g 0901234568"
+                            label="Điện thoại phụ"
+                            placeholder="VD: 0901234568"
                             {...props}
                           />
                         )}
@@ -291,8 +294,8 @@ export const CreateLocationModal: React.FC = () => {
                         control={form.control}
                         render={props => (
                           <TextField
-                            label="Age"
-                            placeholder="e.g 20"
+                            label="Tuổi"
+                            placeholder="VD: 20"
                             {...props}
                           />
                         )}
@@ -302,12 +305,13 @@ export const CreateLocationModal: React.FC = () => {
                         control={form.control}
                         render={props => (
                           <SelectField
-                            label="Gender"
-                            placeholder="Select a gender"
-                            options={genderEnumValues.map(gender => ({
-                              label: capitalize(gender),
-                              value: gender,
-                            }))}
+                            label="Giới tính"
+                            placeholder="Chọn giới tính"
+                            options={[
+                              { label: "Nam", value: "male" },
+                              { label: "Nữ", value: "female" },
+                              { label: "Khác", value: "other" },
+                            ]}
                             {...props}
                           />
                         )}
@@ -320,7 +324,7 @@ export const CreateLocationModal: React.FC = () => {
                 {args.lat.toFixed(6)}, {args.lng.toFixed(6)}
               </p>
               <Button disabled={createLocationMutation.isPending} type="submit">
-                Save
+                Lưu vị trí
               </Button>
             </SheetPanel>
           </form>

@@ -47,19 +47,19 @@ export type OpenArgs = {
 };
 
 const roleOptions = [
-  { label: "Medic", value: "medic" },
-  { label: "Diver", value: "diver" },
-  { label: "Firefighter", value: "firefighter" },
-  { label: "Mountain Rescue", value: "mountain_rescue" },
-  { label: "Logistics", value: "logistics" },
-  { label: "Coordinator", value: "coordinator" },
+  { label: "Y tá / Cứu thương", value: "medic" },
+  { label: "Thợ lặn", value: "diver" },
+  { label: "Lính cứu hỏa", value: "firefighter" },
+  { label: "Cứu hộ núi", value: "mountain_rescue" },
+  { label: "Hậu cần", value: "logistics" },
+  { label: "Điều phối viên", value: "coordinator" },
 ] as const;
 
 const statusOptions = [
-  { label: "Available", value: "available" },
-  { label: "On Mission", value: "on_mission" },
-  { label: "Off Duty", value: "off_duty" },
-  { label: "Injured", value: "injured" },
+  { label: "Sẵn sàng", value: "available" },
+  { label: "Đang làm nhiệm vụ", value: "on_mission" },
+  { label: "Nghỉ phép", value: "off_duty" },
+  { label: "Bị thương", value: "injured" },
 ] as const;
 
 const schema = z.object({
@@ -109,7 +109,7 @@ export const RescuerModal: React.FC = () => {
 
   const createMutation = api.rescuer.create.useMutation({
     onSuccess: () => {
-      toastManager.add({ title: "Rescuer created successfully", type: "success" });
+      toastManager.add({ title: "Đã thêm cứu hộ viên", type: "success" });
       utils.rescuer.findMany.invalidate();
       setOpen(false);
     },
@@ -117,7 +117,7 @@ export const RescuerModal: React.FC = () => {
 
   const updateMutation = api.rescuer.update.useMutation({
     onSuccess: () => {
-      toastManager.add({ title: "Rescuer updated successfully", type: "success" });
+      toastManager.add({ title: "Đã cập nhật cứu hộ viên", type: "success" });
       utils.rescuer.findMany.invalidate();
       setOpen(false);
     },
@@ -126,7 +126,7 @@ export const RescuerModal: React.FC = () => {
   const avatarUpdateMutation = api.rescuer.update.useMutation({
     onSuccess: () => {
       utils.rescuer.findMany.invalidate();
-      toastManager.add({ title: "Photo updated", type: "success" });
+      toastManager.add({ title: "Đã cập nhật ảnh đại diện", type: "success" });
     },
   });
 
@@ -179,7 +179,7 @@ export const RescuerModal: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toastManager.add({ title: "Please select an image file", type: "error" });
+      toastManager.add({ title: "Vui lòng chọn file hình ảnh", type: "error" });
       return;
     }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -202,8 +202,8 @@ export const RescuerModal: React.FC = () => {
       clearAvatarState();
     } catch (err: any) {
       toastManager.add({
-        title: "Upload failed",
-        description: err?.message ?? "Unknown error",
+        title: "Tải lên thất bại",
+        description: err?.message ?? "Lỗi không xác định",
         type: "error",
       });
     } finally {
@@ -238,16 +238,16 @@ export const RescuerModal: React.FC = () => {
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>{isEdit ? "Edit rescuer" : "Add rescuer"}</SheetTitle>
+          <SheetTitle>{isEdit ? "Chỉnh sửa cứu hộ viên" : "Thêm cứu hộ viên"}</SheetTitle>
           <SheetDescription>
-            {isEdit ? "Update rescuer details." : "Enter rescuer details to add."}
+            {isEdit ? "Cập nhật thông tin cứu hộ viên." : "Nhập thông tin cứu hộ viên mới."}
           </SheetDescription>
         </SheetHeader>
         <form onSubmit={form.handleSubmit(handleSubmit)}>
           <SheetPanel className="space-y-4">
             {(createMutation.isError || updateMutation.isError) && (
               <Alert variant="destructive">
-                <AlertTitle>Something went wrong</AlertTitle>
+                <AlertTitle>Đã xảy ra lỗi</AlertTitle>
                 <AlertDescription>
                   {(createMutation.error ?? updateMutation.error)?.message}
                 </AlertDescription>
@@ -275,9 +275,9 @@ export const RescuerModal: React.FC = () => {
 
                 {/* Right side */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium leading-none mb-0.5">Profile photo</p>
+                  <p className="text-sm font-medium leading-none mb-0.5">Ảnh đại diện</p>
                   <p className="text-xs text-muted-foreground mb-2.5">
-                    JPG, PNG or GIF · Recommended 400×400px
+                    JPG, PNG hoặc GIF · Khuyến nghị 400×400px
                   </p>
 
                   {previewUrl ? (
@@ -292,7 +292,7 @@ export const RescuerModal: React.FC = () => {
                         {avatarUploading
                           ? <Loader2 className="size-3 animate-spin" />
                           : <Check className="size-3" />}
-                        {avatarUploading ? "Uploading…" : "Save"}
+                        {avatarUploading ? "Đang tải lên…" : "Lưu"}
                       </Button>
                       <Button
                         type="button"
@@ -303,7 +303,7 @@ export const RescuerModal: React.FC = () => {
                         className="h-7 text-xs gap-1.5 text-muted-foreground"
                       >
                         <X className="size-3" />
-                        Cancel
+                        Hủy
                       </Button>
                     </div>
                   ) : (
@@ -315,7 +315,7 @@ export const RescuerModal: React.FC = () => {
                       className="h-7 text-xs gap-1.5"
                     >
                       <Camera className="size-3" />
-                      Change photo
+                      Đổi ảnh
                     </Button>
                   )}
                 </div>
@@ -336,8 +336,8 @@ export const RescuerModal: React.FC = () => {
               render={props => (
                 <TextField
                   autoFocus
-                  label="Full name"
-                  placeholder="e.g Nguyen Van A"
+                  label="Họ và tên"
+                  placeholder="VD: Nguyễn Văn A"
                   required
                   {...props}
                 />
@@ -348,14 +348,14 @@ export const RescuerModal: React.FC = () => {
                 name="phone"
                 control={form.control}
                 render={props => (
-                  <TextField label="Phone" placeholder="e.g 0901234567" required {...props} />
+                  <TextField label="Số điện thoại" placeholder="VD: 0901234567" required {...props} />
                 )}
               />
               <Controller
                 name="secondaryPhone"
                 control={form.control}
                 render={props => (
-                  <TextField label="Secondary Phone" placeholder="e.g 0901234568" {...props} />
+                  <TextField label="Số điện thoại phụ" placeholder="VD: 0901234568" {...props} />
                 )}
               />
             </div>
@@ -363,14 +363,14 @@ export const RescuerModal: React.FC = () => {
               name="email"
               control={form.control}
               render={props => (
-                <TextField label="Email" placeholder="e.g example@example.com" {...props} />
+                <TextField label="Email" placeholder="VD: example@example.com" {...props} />
               )}
             />
             <Controller
               name="address"
               control={form.control}
               render={props => (
-                <TextField label="Address" placeholder="e.g 123 Main St" {...props} />
+                <TextField label="Địa chỉ" placeholder="VD: 123 Nguyễn Huệ, Q1" {...props} />
               )}
             />
             <div className="grid grid-cols-2 gap-4">
@@ -379,8 +379,8 @@ export const RescuerModal: React.FC = () => {
                 control={form.control}
                 render={props => (
                   <SelectField
-                    label="Role"
-                    placeholder="Select a role"
+                    label="Vai trò"
+                    placeholder="Chọn vai trò"
                     options={roleOptions.map(o => ({ label: o.label, value: o.value }))}
                     {...props}
                   />
@@ -391,8 +391,8 @@ export const RescuerModal: React.FC = () => {
                 control={form.control}
                 render={props => (
                   <SelectField
-                    label="Status"
-                    placeholder="Select a status"
+                    label="Trạng thái"
+                    placeholder="Chọn trạng thái"
                     options={statusOptions.map(o => ({ label: o.label, value: o.value }))}
                     {...props}
                   />
@@ -404,9 +404,9 @@ export const RescuerModal: React.FC = () => {
               control={form.control}
               render={props => (
                 <TextField
-                  label="Region"
-                  placeholder="e.g Zone A - Mekong Delta"
-                  helperText="Assigned operational zone or region"
+                  label="Khu vực"
+                  placeholder="VD: Khu A - Đồng bằng sông Cửu Long"
+                  helperText="Khu vực hoạt động được phân công"
                   {...props}
                 />
               )}
@@ -416,8 +416,8 @@ export const RescuerModal: React.FC = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field>
-                  <Label>Note</Label>
-                  <Textarea placeholder="Any additional notes..." {...field} rows={3} />
+                  <Label>Ghi chú</Label>
+                  <Textarea placeholder="Ghi chú thêm..." {...field} rows={3} />
                   {fieldState.error?.message && (
                     <p className="text-sm text-destructive">{fieldState.error.message}</p>
                   )}
@@ -426,7 +426,7 @@ export const RescuerModal: React.FC = () => {
             />
 
             <Button disabled={isPending} type="submit" className="w-full">
-              {isEdit ? "Save Changes" : "Add Rescuer"}
+              {isEdit ? "Lưu thay đổi" : "Thêm cứu hộ viên"}
             </Button>
           </SheetPanel>
         </form>

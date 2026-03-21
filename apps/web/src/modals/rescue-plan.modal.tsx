@@ -84,7 +84,7 @@ function PickerList<T extends { id: string }>({
   checkColor?: string;
 }) {
   if (loading)
-    return <p className="text-sm text-muted-foreground py-2">Loading...</p>;
+    return <p className="text-sm text-muted-foreground py-2">Đang tải...</p>;
   if (!items.length)
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
@@ -142,7 +142,7 @@ const DescriptionField: React.FC<{
       render={({ field, fieldState }) => (
         <Field>
           <div className="flex items-center justify-between">
-            <Label>Description</Label>
+            <Label>Mô tả</Label>
             <div className="flex items-center gap-1">
               <button
                 type="button"
@@ -154,7 +154,7 @@ const DescriptionField: React.FC<{
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Pencil className="size-3" /> Write
+                <Pencil className="size-3" /> Soạn thảo
               </button>
               <button
                 type="button"
@@ -166,7 +166,7 @@ const DescriptionField: React.FC<{
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Eye className="size-3" /> Preview
+                <Eye className="size-3" /> Xem trước
               </button>
               <div className="w-px h-4 bg-border mx-1" />
               <Button
@@ -182,7 +182,7 @@ const DescriptionField: React.FC<{
                 ) : (
                   <Sparkles className="size-3" />
                 )}
-                AI Generate
+                Tạo bằng AI
               </Button>
             </div>
           </div>
@@ -193,13 +193,13 @@ const DescriptionField: React.FC<{
                 <Markdown>{field.value}</Markdown>
               ) : (
                 <p className="text-muted-foreground italic">
-                  Nothing to preview.
+                  Không có nội dung để xem trước.
                 </p>
               )}
             </div>
           ) : (
             <Textarea
-              placeholder="Situation, vehicles to deploy, supplies to bring... (supports **markdown**)"
+              placeholder="Tình huống, phương tiện cần triển khai, vật tư cần mang... (hỗ trợ **markdown**)"
               rows={4}
               {...field}
             />
@@ -207,7 +207,7 @@ const DescriptionField: React.FC<{
 
           {!selectedVictimIds.length && (
             <p className="text-xs text-muted-foreground">
-              Select victims to enable AI generation
+              Chọn nạn nhân để bật tính năng tạo mô tả AI
             </p>
           )}
           {fieldState.error?.message && (
@@ -249,14 +249,14 @@ export const RescuePlanModal: React.FC = () => {
 
   const createMutation = api.rescuePlan.create.useMutation({
     onSuccess: () => {
-      toastManager.add({ title: "Rescue plan created", type: "success" });
+      toastManager.add({ title: "Đã tạo kế hoạch cứu hộ", type: "success" });
       utils.rescuePlan.findMany.invalidate();
       utils.rescuer.findMany.invalidate();
       setOpen(false);
     },
     onError: e =>
       toastManager.add({
-        title: "Failed to create plan",
+        title: "Tạo kế hoạch thất bại",
         description: e.message,
         type: "error",
       }),
@@ -264,14 +264,17 @@ export const RescuePlanModal: React.FC = () => {
 
   const updateMutation = api.rescuePlan.update.useMutation({
     onSuccess: () => {
-      toastManager.add({ title: "Rescue plan updated", type: "success" });
+      toastManager.add({
+        title: "Đã cập nhật kế hoạch cứu hộ",
+        type: "success",
+      });
       utils.rescuePlan.findMany.invalidate();
       utils.rescuer.findMany.invalidate();
       setOpen(false);
     },
     onError: e =>
       toastManager.add({
-        title: "Failed to update plan",
+        title: "Cập nhật kế hoạch thất bại",
         description: e.message,
         type: "error",
       }),
@@ -281,11 +284,11 @@ export const RescuePlanModal: React.FC = () => {
     api.rescuePlan.generateDescription.useMutation({
       onSuccess: data => {
         form.setValue("description", data.description);
-        toastManager.add({ title: "Description generated", type: "success" });
+        toastManager.add({ title: "Đã tạo mô tả", type: "success" });
       },
       onError: e =>
         toastManager.add({
-          title: "Failed to generate description",
+          title: "Tạo mô tả thất bại",
           description: e.message,
           type: "error",
         }),
@@ -347,12 +350,12 @@ export const RescuePlanModal: React.FC = () => {
       <SheetContent className="w-[600px] sm:max-w-[600px]">
         <SheetHeader>
           <SheetTitle>
-            {isEdit ? "Edit Rescue Plan" : "Create Rescue Plan"}
+            {isEdit ? "Chỉnh sửa kế hoạch cứu hộ" : "Tạo kế hoạch cứu hộ"}
           </SheetTitle>
           <SheetDescription>
             {isEdit
-              ? "Update this rescue plan."
-              : "Assign victims, rescuers and vehicles to a new plan."}
+              ? "Cập nhật kế hoạch cứu hộ."
+              : "Phân công nạn nhân, cứu hộ viên và phương tiện cho kế hoạch mới."}
           </SheetDescription>
         </SheetHeader>
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
@@ -363,8 +366,8 @@ export const RescuePlanModal: React.FC = () => {
               render={props => (
                 <TextField
                   autoFocus
-                  label="Title"
-                  placeholder="e.g. Northern District Group A"
+                  label="Tiêu đề"
+                  placeholder="VD: Nhóm A - Khu vực phía Bắc"
                   required
                   {...props}
                 />
@@ -377,12 +380,12 @@ export const RescuePlanModal: React.FC = () => {
                 control={form.control}
                 render={props => (
                   <SelectField
-                    label="Status"
+                    label="Trạng thái"
                     options={[
-                      { label: "Draft", value: "draft" },
-                      { label: "Active", value: "active" },
-                      { label: "Completed", value: "completed" },
-                      { label: "Cancelled", value: "cancelled" },
+                      { label: "Nháp", value: "draft" },
+                      { label: "Đang hoạt động", value: "active" },
+                      { label: "Hoàn thành", value: "completed" },
+                      { label: "Đã hủy", value: "cancelled" },
                     ]}
                     {...props}
                   />
@@ -393,11 +396,13 @@ export const RescuePlanModal: React.FC = () => {
                 control={form.control}
                 render={props => (
                   <SelectField
-                    label="Priority"
-                    options={["low", "medium", "high", "critical"].map(p => ({
-                      label: capitalize(p),
-                      value: p,
-                    }))}
+                    label="Mức độ ưu tiên"
+                    options={[
+                      { label: "Thấp", value: "low" },
+                      { label: "Trung bình", value: "medium" },
+                      { label: "Cao", value: "high" },
+                      { label: "Khẩn cấp", value: "critical" },
+                    ]}
                     {...props}
                   />
                 )}
@@ -407,7 +412,7 @@ export const RescuePlanModal: React.FC = () => {
             {/* Victims */}
             <Field>
               <Label>
-                Victims
+                Nạn nhân
                 {selectedVictimIds.length > 0 && (
                   <span className="ml-1.5 text-xs text-muted-foreground">
                     ({selectedVictimIds.length})
@@ -420,7 +425,7 @@ export const RescuePlanModal: React.FC = () => {
                 selected={selectedVictimIds}
                 onToggle={id => toggleId("victimIds", id)}
                 loading={victimsQuery.isLoading}
-                emptyText="No victims found"
+                emptyText="Không tìm thấy nạn nhân"
                 sortSelected
                 selectedBg="bg-blue-50"
                 checkColor="bg-blue-600 border-blue-600"
@@ -472,7 +477,7 @@ export const RescuePlanModal: React.FC = () => {
             {/* Rescuers */}
             <Field>
               <Label>
-                Rescuers
+                Cứu hộ viên
                 {selectedRescuerIds.length > 0 && (
                   <span className="ml-1.5 text-xs text-muted-foreground">
                     ({selectedRescuerIds.length})
@@ -484,7 +489,7 @@ export const RescuePlanModal: React.FC = () => {
                 selected={selectedRescuerIds}
                 onToggle={id => toggleId("rescuerIds", id)}
                 loading={rescuersQuery.isLoading}
-                emptyText="No rescuers found"
+                emptyText="Không tìm thấy cứu hộ viên"
                 selectedBg="bg-green-50"
                 checkColor="bg-green-600 border-green-600"
                 renderItem={rescuer => (
@@ -514,8 +519,12 @@ export const RescuePlanModal: React.FC = () => {
                         )}
                       >
                         {rescuer.status === "on_mission"
-                          ? "On Mission"
-                          : capitalize(rescuer.status)}
+                          ? "Đang làm nhiệm vụ"
+                          : rescuer.status === "available"
+                            ? "Sẵn sàng"
+                            : rescuer.status === "off_duty"
+                              ? "Nghỉ phép"
+                              : "Bị thương"}
                       </span>
                     )}
                   </div>
@@ -526,7 +535,7 @@ export const RescuePlanModal: React.FC = () => {
             {/* Vehicles */}
             <Field>
               <Label>
-                Vehicles
+                Phương tiện
                 {selectedVehicleIds.length > 0 && (
                   <span className="ml-1.5 text-xs text-muted-foreground">
                     ({selectedVehicleIds.length})
@@ -538,7 +547,7 @@ export const RescuePlanModal: React.FC = () => {
                 selected={selectedVehicleIds}
                 onToggle={id => toggleId("vehicleIds", id)}
                 loading={vehiclesQuery.isLoading}
-                emptyText="No vehicles found"
+                emptyText="Không tìm thấy phương tiện"
                 selectedBg="bg-orange-50"
                 checkColor="bg-orange-500 border-orange-500"
                 renderItem={vehicle => (
@@ -559,12 +568,12 @@ export const RescuePlanModal: React.FC = () => {
             <Button disabled={isPending} type="submit" className="w-full">
               {isPending ? (
                 <>
-                  <Loader2 className="size-4 mr-2 animate-spin" /> Saving...
+                  <Loader2 className="size-4 mr-2 animate-spin" /> Đang lưu...
                 </>
               ) : isEdit ? (
-                "Save Changes"
+                "Lưu thay đổi"
               ) : (
-                "Create Plan"
+                "Tạo kế hoạch"
               )}
             </Button>
           </SheetPanel>
