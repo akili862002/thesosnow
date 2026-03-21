@@ -15,6 +15,7 @@ export {
   rescuerStatusEnumValues,
   rescuerExperienceLevelEnumValues,
 } from "./schemas/rescuer.schema";
+export { rescuePlanStatusEnumValues, rescuePlanPriorityEnumValues } from "./schemas/rescue-plan.schema";
 export type {
   RescuerRoleEnumValues,
   RescuerStatusEnumValues,

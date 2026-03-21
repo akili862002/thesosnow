@@ -20,6 +20,7 @@ export class RescuePlanService {
       with: {
         victims: { with: { victim: true } },
         rescuers: { with: { rescuer: true } },
+        vehicles: { with: { vehicle: true } },
       },
     });
     return plans;
@@ -31,12 +32,13 @@ export class RescuePlanService {
       with: {
         victims: { with: { victim: true } },
         rescuers: { with: { rescuer: true } },
+        vehicles: { with: { vehicle: true } },
       },
     });
   }
 
   async create(input: CreateRescuePlanInputDto) {
-    const { victimIds, rescuerIds, ...planData } = input;
+    const { victimIds, rescuerIds, vehicleIds, ...planData } = input;
 
     const [plan] = await this.db
       .insert(tables.rescuePlan)
@@ -55,11 +57,17 @@ export class RescuePlanService {
       );
     }
 
+    if (vehicleIds?.length) {
+      await this.db.insert(tables.rescuePlanVehicle).values(
+        vehicleIds.map(vehicleId => ({ planId: plan.id, vehicleId })),
+      );
+    }
+
     return this.findById(plan.id);
   }
 
   async update(input: UpdateRescuePlanInputDto) {
-    const { victimIds, rescuerIds, ...planData } = input.data;
+    const { victimIds, rescuerIds, vehicleIds, ...planData } = input.data;
 
     if (Object.keys(planData).length > 0) {
       await this.db
@@ -86,6 +94,17 @@ export class RescuePlanService {
       if (rescuerIds.length) {
         await this.db.insert(tables.rescuePlanRescuer).values(
           rescuerIds.map(rescuerId => ({ planId: input.id, rescuerId })),
+        );
+      }
+    }
+
+    if (vehicleIds !== undefined) {
+      await this.db
+        .delete(tables.rescuePlanVehicle)
+        .where(eq(tables.rescuePlanVehicle.planId, input.id));
+      if (vehicleIds.length) {
+        await this.db.insert(tables.rescuePlanVehicle).values(
+          vehicleIds.map(vehicleId => ({ planId: input.id, vehicleId })),
         );
       }
     }

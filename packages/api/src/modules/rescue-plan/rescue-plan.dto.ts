@@ -15,6 +15,7 @@ export const createRescuePlanInputDto = z.object({
   priority: z.enum(["low", "medium", "high", "critical"]).optional(),
   victimIds: z.array(z.string()).optional(),
   rescuerIds: z.array(z.string()).optional(),
+  vehicleIds: z.array(z.string()).optional(),
 });
 
 export type CreateRescuePlanInputDto = z.infer<typeof createRescuePlanInputDto>;
