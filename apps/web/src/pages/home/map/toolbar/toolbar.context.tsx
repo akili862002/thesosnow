@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from "react";
 import { LatLng } from "../../types";
 import { Marker } from "../../app.context";
 
-export type Mode = "idle" | "draw-path";
+export type Mode = "idle" | "draw-path" | "zone-select";
 
 const ToolbarContext = createContext<{
   mode: Mode;

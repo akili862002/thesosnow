@@ -132,12 +132,8 @@
           "name": "location_label_id_label_id_fk",
           "tableFrom": "location",
           "tableTo": "label",
-          "columnsFrom": [
-            "label_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["label_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -510,12 +506,8 @@
           "name": "victim_location_id_location_id_fk",
           "tableFrom": "victim",
           "tableTo": "location",
-          "columnsFrom": [
-            "location_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["location_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -525,9 +517,7 @@
         "victim_phone_unique": {
           "name": "victim_phone_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "phone"
-          ]
+          "columns": ["phone"]
         }
       },
       "policies": {},
@@ -596,12 +586,8 @@
           "name": "victim_tag_victim_id_victim_id_fk",
           "tableFrom": "victim_tag",
           "tableTo": "victim",
-          "columnsFrom": [
-            "victim_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["victim_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -617,29 +603,17 @@
     "public.emergency_level": {
       "name": "emergency_level",
       "schema": "public",
-      "values": [
-        "critical",
-        "high",
-        "medium"
-      ]
+      "values": ["critical", "high", "medium"]
     },
     "public.marker_type": {
       "name": "marker_type",
       "schema": "public",
-      "values": [
-        "mark",
-        "area"
-      ]
+      "values": ["mark", "area"]
     },
     "public.rescuer_experience_level": {
       "name": "rescuer_experience_level",
       "schema": "public",
-      "values": [
-        "junior",
-        "intermediate",
-        "senior",
-        "lead"
-      ]
+      "values": ["junior", "intermediate", "senior", "lead"]
     },
     "public.rescuer_role": {
       "name": "rescuer_role",
@@ -656,21 +630,12 @@
     "public.rescuer_status": {
       "name": "rescuer_status",
       "schema": "public",
-      "values": [
-        "available",
-        "on_mission",
-        "off_duty",
-        "injured"
-      ]
+      "values": ["available", "on_mission", "off_duty", "injured"]
     },
     "public.gender": {
       "name": "gender",
       "schema": "public",
-      "values": [
-        "male",
-        "female",
-        "other"
-      ]
+      "values": ["male", "female", "other"]
     }
   },
   "schemas": {},

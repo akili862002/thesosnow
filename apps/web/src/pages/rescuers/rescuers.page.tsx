@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { DashboardLayout } from "../dashboard.layout";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toastManager } from "@/components/ui/toast";
 import { RescuerAvatar } from "@/components/rescuer-avatar";
+import { useSocket } from "@/context/socket.context";
 
 const statusColors: Record<string, string> = {
   available: "bg-green-100 text-green-800",
@@ -56,11 +57,40 @@ export default function RescuersPage() {
   const [search, setSearch] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const utils = api.useUtils();
+  const { socket } = useSocket();
+
+  useEffect(() => {
+    if (!socket) return;
+    const handler = () => {
+      utils.rescuer.findMany.invalidate();
+    };
+    socket.on("rescuer:modified", handler);
+    return () => { socket.off("rescuer:modified", handler); };
+  }, [socket, utils]);
 
   const rescuersQuery = api.rescuer.findMany.useQuery(
     { search: search || undefined },
     { placeholderData: prev => prev || [] },
   );
+
+  const plansQuery = api.rescuePlan.findMany.useQuery(
+    {},
+    { placeholderData: prev => prev || [] },
+  );
+
+  // Build a map: rescuerId → plan title (prefer active plans first)
+  const rescuerPlanMap = useMemo(() => {
+    const plans = plansQuery.data ?? [];
+    const map = new Map<string, string>();
+    const priority: Record<string, number> = { active: 0, draft: 1, completed: 2, cancelled: 3 };
+    const sorted = [...plans].sort((a, b) => (priority[a.status] ?? 9) - (priority[b.status] ?? 9));
+    for (const plan of sorted) {
+      for (const { rescuer } of plan.rescuers) {
+        if (!map.has(rescuer.id)) map.set(rescuer.id, plan.title);
+      }
+    }
+    return map;
+  }, [plansQuery.data]);
 
   const deleteMutation = api.rescuer.delete.useMutation({
     onSuccess: () => {
@@ -104,7 +134,7 @@ export default function RescuersPage() {
                 <TableHead>Phone</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Region</TableHead>
+                <TableHead>Current Plan</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -167,8 +197,12 @@ export default function RescuersPage() {
                         "—"
                       )}
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
-                      {rescuer.region ?? "—"}
+                    <TableCell className="text-sm">
+                      {rescuerPlanMap.has(rescuer.id) ? (
+                        <span className="font-medium text-neutral-700">{rescuerPlanMap.get(rescuer.id)}</span>
+                      ) : (
+                        <span className="text-muted-foreground">Not assigned to any plan</span>
+                      )}
                     </TableCell>
                     <TableCell>
                       <div className="flex h-1 items-center justify-end">

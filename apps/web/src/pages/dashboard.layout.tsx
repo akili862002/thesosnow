@@ -6,6 +6,7 @@ import {
   Shield,
   Users,
   Car,
+  ClipboardList,
   Helicopter,
 } from "lucide-react";
 import type React from "react";
@@ -53,6 +54,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             title="Vehicles"
             active={pathname.startsWith(paths.vehicles())}
             path={paths.vehicles()}
+          />
+          <NavButton
+            icon={<ClipboardList />}
+            title="Plans"
+            active={pathname.startsWith(paths.rescuePlans())}
+            path={paths.rescuePlans()}
           />
           <NavButton
             icon={<MessagesSquare />}

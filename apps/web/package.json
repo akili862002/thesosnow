@@ -10,6 +10,9 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.2.0",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@elevenlabs/react": "^0.14.1",
     "@goongmaps/goong-js": "^1.0.9",
     "@hookform/resolvers": "5.2.0",
@@ -32,6 +35,7 @@
     "react-dom": "^19.2.0",
     "react-hook-form": "7.62.0",
     "react-map-gl": "^8.1.0",
+    "react-markdown": "^10.1.0",
     "react-router": "^7.13.1",
     "react-router-dom": "^7.13.1",
     "react-use": "^17.6.0",

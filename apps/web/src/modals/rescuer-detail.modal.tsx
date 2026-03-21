@@ -192,10 +192,7 @@ export const RescuerDetailModal: React.FC = () => {
                     </Button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Camera className="size-3.5 shrink-0" />
-                    <span>Hover over photo and click to upload</span>
-                  </div>
+                  null
                 )}
               </div>
 

@@ -7,6 +7,7 @@ import { ToolbarProvider } from "./map/toolbar/toolbar.context";
 import { CreateLocationModal } from "@/modals/location.modal";
 import { LocationDetailModal } from "@/modals/location-details.modal";
 import { MarkerModal } from "@/modals/marker.modal";
+import { RescuePlanModal } from "@/modals/rescue-plan.modal";
 
 export default function HomePage() {
   return (
@@ -18,6 +19,7 @@ export default function HomePage() {
             <CreateLocationModal />
             <LocationDetailModal />
             <MarkerModal />
+            <RescuePlanModal />
           </DashboardLayout>
         </ToolbarProvider>
       </MapProvider>

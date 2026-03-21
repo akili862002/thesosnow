@@ -7,6 +7,7 @@ import * as markerSchema from "./schemas/marker.schema";
 import * as labelSchema from "./schemas/label.schema";
 import * as vehicleSchema from "./schemas/vehicle.schema";
 import * as rescuerSchema from "./schemas/rescuer.schema";
+import * as rescuePlanSchema from "./schemas/rescue-plan.schema";
 
 export { genderEnumValues } from "./schemas/victim.schema";
 export {
@@ -14,6 +15,7 @@ export {
   rescuerStatusEnumValues,
   rescuerExperienceLevelEnumValues,
 } from "./schemas/rescuer.schema";
+export { rescuePlanStatusEnumValues, rescuePlanPriorityEnumValues } from "./schemas/rescue-plan.schema";
 export type {
   RescuerRoleEnumValues,
   RescuerStatusEnumValues,
@@ -27,6 +29,7 @@ const schema = {
   ...labelSchema,
   ...vehicleSchema,
   ...rescuerSchema,
+  ...rescuePlanSchema,
 };
 
 export const tables = schema;
