@@ -15,6 +15,7 @@ import RescuersPage from "./pages/rescuers/rescuers.page.tsx";
 import CallPage from "./pages/call/call.page.tsx";
 import ChatPage from "./pages/chat/chat.page.tsx";
 import ConversationsPage from "./pages/conversations/conversations.page.tsx";
+import VehiclesPage from "./pages/vehicles/vehicles.page.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <SocketProvider>
@@ -26,6 +27,7 @@ createRoot(document.getElementById("root")!).render(
               <Routes>
                 <Route path={paths.home()} element={<HomePage />} />
                 <Route path={paths.victims()} element={<VictimsPage />} />
+                <Route path={paths.vehicles()} element={<VehiclesPage />} />
                 <Route path={paths.rescuers()} element={<RescuersPage />} />
                 <Route path={paths.call()} element={<CallPage />} />
                 <Route path={paths.chat()} element={<ChatPage />} />

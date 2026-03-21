@@ -3,10 +3,11 @@ import { Tabs, TabsList, TabsTab } from "@/components/ui/tabs";
 import { useState } from "react";
 import { VictimTab } from "./victims.tab";
 import { MarkerTab } from "./markers.tab";
+import { VehicleTab } from "./vehicles.tab";
 
 export const Sidebar: React.FC = () => {
-  const { locations, markers } = useAppContext();
-  const [tab, setTab] = useState<"victims" | "markers">("victims");
+  const { locations, markers, vehicles } = useAppContext();
+  const [tab, setTab] = useState<"victims" | "markers" | "vehicles">("victims");
 
   return (
     <div className="w-full border-r bg-neutral-50 flex flex-col h-[calc(100vh-var(--height-header))] z-10 shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
@@ -17,12 +18,14 @@ export const Sidebar: React.FC = () => {
             <TabsList variant="underline">
               <TabsTab value="victims">Victims ({locations.length})</TabsTab>
               <TabsTab value="markers">Markers ({markers.length})</TabsTab>
+              <TabsTab value="vehicles">Vehicles ({vehicles.length})</TabsTab>
             </TabsList>
           </div>
         </Tabs>
       </div>
       {tab === "victims" && <VictimTab />}
       {tab === "markers" && <MarkerTab />}
+      {tab === "vehicles" && <VehicleTab />}
     </div>
   );
 };
