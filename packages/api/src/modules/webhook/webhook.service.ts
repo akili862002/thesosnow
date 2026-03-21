@@ -3,6 +3,7 @@ import { ElevenLabsClient } from "../../libs/elevenlabs";
 import { eq } from "drizzle-orm";
 import type { MapClient } from "../../libs/map";
 import { WsServer } from "../../ws/ws-server";
+import { openai } from "../../libs/openai";
 
 type EmergencyLevel = "Cực kỳ nguy cấp" | "Cao" | "Trung bình";
 
@@ -45,13 +46,37 @@ export class WebhookService {
       return null;
     }
 
+    const summaryResponse = await openai.chat.completions.create({
+      model: "gpt-5.2",
+      messages: [
+        {
+          role: "user",
+          content: `Bạn là chuyên gia điều phối cứu trợ khẩn cấp. Dưới đây là bản ghi một cuộc gọi cứu hộ tới tổng đài. Hãy viết một câu tóm tắt ngắn gọn (1 câu, tối đa 15 từ) về tình trạng khẩn cấp hoặc nhu cầu trợ giúp, chỉ tập trung vào mức độ nguy cấp hoặc loại sự cố cần xử lý.
+
+Yêu cầu bắt buộc:
+- KHÔNG đề cập địa chỉ hoặc bất kỳ thông tin cá nhân nào.
+- KHÔNG thêm phần mở đầu, kết luận, gạch đầu dòng hoặc ký tự thừa.
+- Chỉ trả lời đúng nội dung câu tóm tắt.
+- Tập trung làm rõ những nguy hiểm, thương tích, số lượng người gặp nạn, nguyên nhân gây nguy hiểm (nếu có thể).
+
+Dữ liệu:
+${JSON.stringify({ conversation: conversation.transcript })}
+
+Ví dụ đầu ra:
+Nhà ngập nước, 4 người mắc kẹt cần cứu hộ gấp
+Hai người bị thương do sập mái nhà xưởng
+Có nạn nhân nguy kịch do tai nạn giao thông
+`,
+        },
+      ],
+    });
+    const summary = summaryResponse.choices[0].message.content;
+
     const victim = await this.db.query.victim.findFirst({
       where: eq(tables.victim.phone, phoneNumber as string),
     });
 
     if (victim) {
-      // TODO: Update status of victim
-
       await this.db
         .update(tables.victim)
         .set({
@@ -88,6 +113,7 @@ export class WebhookService {
       const [createdLocation] = await this.db
         .insert(tables.location)
         .values({
+          summary,
           lat: geocode.results[0].geometry.location.lat,
           lng: geocode.results[0].geometry.location.lng,
           address: formattedAddress,
