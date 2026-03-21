@@ -5,6 +5,7 @@ import { useAppContext } from "../app.context";
 import { Sidebar } from "./sidebar/sidebar";
 import { ContextMenuMap } from "./context-menu";
 import { DrawPathLayer } from "./draw-path-layer";
+import { ZoneSelectLayer } from "./zone-select-layer";
 import { useMapContext } from "./map.context";
 import { provinceOptions } from "../data";
 import { MapToolbar } from "./toolbar/map.toolbar";
@@ -46,6 +47,7 @@ export const Map: React.FC<PropsWithChildren<{}>> = () => {
           >
             <ContextMenuMap />
             <DrawPathLayer />
+            <ZoneSelectLayer />
             <Shapes />
             <ClusteredLocations locations={locations} />
             {zoom >= HIDE_MARKERS_ZOOM &&

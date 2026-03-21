@@ -1,5 +1,5 @@
 import { Database, tables } from "@repo/db";
-import { eq, inArray, desc } from "drizzle-orm";
+import { eq, inArray, desc, and } from "drizzle-orm";
 import type {
   CreateRescuePlanInputDto,
   FindRescuePlansInputDto,
@@ -7,9 +7,13 @@ import type {
   UpdateRescuePlanInputDto,
 } from "./rescue-plan.dto";
 import { openai } from "../../libs/openai";
+import type { WsServer } from "../../ws/ws-server";
 
 export class RescuePlanService {
-  constructor(private readonly db: Database) {}
+  constructor(
+    private readonly db: Database,
+    private readonly wsServer: WsServer,
+  ) {}
 
   async findMany(input: FindRescuePlansInputDto) {
     const plans = await this.db.query.rescuePlan.findMany({
@@ -63,11 +67,18 @@ export class RescuePlanService {
       );
     }
 
+    await this.syncRescuerStatuses(rescuerIds ?? []);
     return this.findById(plan.id);
   }
 
   async update(input: UpdateRescuePlanInputDto) {
     const { victimIds, rescuerIds, vehicleIds, ...planData } = input.data;
+
+    // Collect current rescuers before any changes (needed for sync when only status changes)
+    const currentRescuerRows = await this.db.query.rescuePlanRescuer.findMany({
+      where: eq(tables.rescuePlanRescuer.planId, input.id),
+    });
+    const currentRescuerIds = currentRescuerRows.map(r => r.rescuerId);
 
     if (Object.keys(planData).length > 0) {
       await this.db
@@ -109,15 +120,63 @@ export class RescuePlanService {
       }
     }
 
+    // Sync status for all affected rescuers (old + new to handle additions and removals)
+    const allAffected = [...new Set([...currentRescuerIds, ...(rescuerIds ?? [])])];
+    await this.syncRescuerStatuses(allAffected);
+
     return this.findById(input.id);
   }
 
   async delete(id: string) {
+    // Collect rescuers before cascade deletes the junction rows
+    const existing = await this.db.query.rescuePlanRescuer.findMany({
+      where: eq(tables.rescuePlanRescuer.planId, id),
+    });
+    const rescuerIds = existing.map(r => r.rescuerId);
+
     const [result] = await this.db
       .delete(tables.rescuePlan)
       .where(eq(tables.rescuePlan.id, id))
       .returning({ id: tables.rescuePlan.id });
+
+    await this.syncRescuerStatuses(rescuerIds);
     return result;
+  }
+
+  // ── Sync rescuer.status based on active plan assignments ─────
+  private async syncRescuerStatuses(rescuerIds: string[]) {
+    if (!rescuerIds.length) return;
+
+    // Find all rescuers currently in any active plan
+    const activePlans = await this.db.query.rescuePlan.findMany({
+      where: eq(tables.rescuePlan.status, "active"),
+      with: { rescuers: true },
+    });
+    const onMissionIds = new Set(
+      activePlans.flatMap(p => p.rescuers.map(r => r.rescuerId)),
+    );
+
+    for (const id of rescuerIds) {
+      if (onMissionIds.has(id)) {
+        await this.db
+          .update(tables.rescuer)
+          .set({ status: "on_mission" })
+          .where(eq(tables.rescuer.id, id));
+      } else {
+        // Only reset to available if currently on_mission — don't override off_duty/injured
+        await this.db
+          .update(tables.rescuer)
+          .set({ status: "available" })
+          .where(
+            and(
+              eq(tables.rescuer.id, id),
+              eq(tables.rescuer.status, "on_mission"),
+            ),
+          );
+      }
+    }
+
+    this.wsServer.emitRescuerModified();
   }
 
   // ── AI: suggest victim groupings ────────────────────────────

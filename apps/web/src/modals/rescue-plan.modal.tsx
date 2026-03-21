@@ -20,7 +20,7 @@ import { toastManager } from "@/components/ui/toast";
 import { Label } from "@/components/ui/label";
 import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles, Loader2, X, Check, AlertCircle, Eye, Pencil } from "lucide-react";
+import { Sparkles, Loader2, Check, AlertCircle, Eye, Pencil } from "lucide-react";
 import Markdown from "react-markdown";
 import { capitalize } from "@/lib/text";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 const events = new EventEmitter();
 
 type RescuePlan = {
-  id: string;
+  id?: string;
   title: string;
   description?: string | null;
   status: "draft" | "active" | "completed" | "cancelled";
@@ -197,9 +197,6 @@ const DescriptionField: React.FC<{
 export const RescuePlanModal: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [args, setArgs] = useState<OpenArgs | null>(null);
-  const [suggestResult, setSuggestResult] = useState<{
-    name: string; victimIds: string[]; reasoning: string;
-  }[] | null>(null);
   const utils = api.useUtils();
 
   const form = useForm<Values>({
@@ -214,23 +211,28 @@ export const RescuePlanModal: React.FC = () => {
   const selectedRescuerIds = form.watch("rescuerIds");
   const selectedVehicleIds = form.watch("vehicleIds");
 
-  const victimsQuery  = api.victim.findMany.useQuery({}, { enabled: open, staleTime: 30_000 });
-  const rescuersQuery = api.rescuer.findMany.useQuery({}, { enabled: open, staleTime: 30_000 });
-  const vehiclesQuery = api.vehicle.findMany.useQuery({}, { enabled: open, staleTime: 30_000 });
+  const victimsQuery  = api.victim.findMany.useQuery({}, { enabled: open });
+  const rescuersQuery = api.rescuer.findMany.useQuery({}, { enabled: open });
+  const vehiclesQuery = api.vehicle.findMany.useQuery({}, { enabled: open });
 
   const createMutation = api.rescuePlan.create.useMutation({
-    onSuccess: () => { toastManager.add({ title: "Rescue plan created", type: "success" }); utils.rescuePlan.findMany.invalidate(); setOpen(false); },
+    onSuccess: () => {
+      toastManager.add({ title: "Rescue plan created", type: "success" });
+      utils.rescuePlan.findMany.invalidate();
+      utils.rescuer.findMany.invalidate();
+      setOpen(false);
+    },
     onError: e => toastManager.add({ title: "Failed to create plan", description: e.message, type: "error" }),
   });
 
   const updateMutation = api.rescuePlan.update.useMutation({
-    onSuccess: () => { toastManager.add({ title: "Rescue plan updated", type: "success" }); utils.rescuePlan.findMany.invalidate(); setOpen(false); },
+    onSuccess: () => {
+      toastManager.add({ title: "Rescue plan updated", type: "success" });
+      utils.rescuePlan.findMany.invalidate();
+      utils.rescuer.findMany.invalidate();
+      setOpen(false);
+    },
     onError: e => toastManager.add({ title: "Failed to update plan", description: e.message, type: "error" }),
-  });
-
-  const suggestMutation = api.rescuePlan.suggestVictimGroups.useMutation({
-    onSuccess: data => setSuggestResult(data.groups),
-    onError: e => toastManager.add({ title: "AI suggestion failed", description: e.message, type: "error" }),
   });
 
   const generateDescriptionMutation = api.rescuePlan.generateDescription.useMutation({
@@ -242,7 +244,6 @@ export const RescuePlanModal: React.FC = () => {
     const onOpen = (openArgs?: OpenArgs) => {
       setOpen(true);
       setArgs(openArgs || null);
-      setSuggestResult(null);
       const plan = openArgs?.plan;
       form.reset({
         title: plan?.title ?? "",
@@ -260,7 +261,7 @@ export const RescuePlanModal: React.FC = () => {
 
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
-    if (!isOpen) { setArgs(null); setSuggestResult(null); }
+    if (!isOpen) setArgs(null);
   };
 
   const handleSubmit = form.handleSubmit(values => {
@@ -334,47 +335,12 @@ export const RescuePlanModal: React.FC = () => {
 
             {/* Victims */}
             <Field>
-              <div className="flex items-center justify-between">
-                <Label>
-                  Victims
-                  {selectedVictimIds.length > 0 && (
-                    <span className="ml-1.5 text-xs text-muted-foreground">({selectedVictimIds.length})</span>
-                  )}
-                </Label>
-                <Button
-                  type="button" variant="ghost" size="sm"
-                  className="h-7 text-xs gap-1 text-violet-600 hover:text-violet-700"
-                  disabled={suggestMutation.isPending || !victims.length}
-                  onClick={() => suggestMutation.mutate()}
-                >
-                  {suggestMutation.isPending ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3" />}
-                  Intelligent Group
-                </Button>
-              </div>
-
-              {suggestResult && suggestResult.length > 0 && (
-                <div className="border rounded-lg p-3 bg-violet-50 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-violet-700">
-                    <Sparkles className="size-3" /> AI suggested groups — click to apply
-                  </div>
-                  {suggestResult.map((group, i) => (
-                    <div
-                      key={i}
-                      className="border border-violet-200 rounded-md p-2.5 bg-white cursor-pointer hover:border-violet-400 transition-colors"
-                      onClick={() => { form.setValue("victimIds", group.victimIds); setSuggestResult(null); }}
-                    >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-medium">{group.name}</span>
-                        <span className="text-xs text-muted-foreground">{group.victimIds.length} victims</span>
-                      </div>
-                      <p className="text-xs text-muted-foreground">{group.reasoning}</p>
-                    </div>
-                  ))}
-                  <Button type="button" variant="ghost" size="sm" className="h-6 text-xs" onClick={() => setSuggestResult(null)}>
-                    <X className="size-3 mr-1" /> Dismiss
-                  </Button>
-                </div>
-              )}
+              <Label>
+                Victims
+                {selectedVictimIds.length > 0 && (
+                  <span className="ml-1.5 text-xs text-muted-foreground">({selectedVictimIds.length})</span>
+                )}
+              </Label>
 
               <PickerList
                 items={victims}

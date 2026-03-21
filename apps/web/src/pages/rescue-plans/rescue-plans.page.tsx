@@ -101,7 +101,10 @@ export default function RescuePlansPage() {
   );
 
   const updateMutation = api.rescuePlan.update.useMutation({
-    onSuccess: () => utils.rescuePlan.findMany.invalidate(),
+    onSuccess: () => {
+      utils.rescuePlan.findMany.invalidate();
+      utils.rescuer.findMany.invalidate();
+    },
     onError: e => toastManager.add({ title: "Failed to move plan", description: e.message, type: "error" }),
   });
 
@@ -109,6 +112,7 @@ export default function RescuePlansPage() {
     onSuccess: () => {
       toastManager.add({ title: "Plan deleted", type: "success" });
       utils.rescuePlan.findMany.invalidate();
+      utils.rescuer.findMany.invalidate();
       setDeleteId(null);
     },
     onError: e => {
