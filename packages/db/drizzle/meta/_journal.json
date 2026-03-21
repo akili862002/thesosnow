@@ -120,6 +120,27 @@
       "when": 1742515200000,
       "tag": "0016_rescuer_new_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1774077128484,
+      "tag": "0017_brown_proteus",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1774079032603,
+      "tag": "0018_freezing_warbird",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1774082816556,
+      "tag": "0019_giant_wilson_fisk",
+      "breakpoints": true
     }
   ]
 }

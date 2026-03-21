@@ -6,11 +6,13 @@ import {
 } from "./victim.dto";
 import { and, eq, ilike, or, SQL, desc } from "drizzle-orm";
 import type { WsServer } from "../../ws/ws-server";
+import { MapClient } from "../../libs/map";
 
 export class VictimService {
   constructor(
     private readonly db: Database,
     private readonly wsServer: WsServer,
+    private readonly mapClient: MapClient,
   ) {}
 
   async findMany(input: FindManyVictimsWhereInputDto) {

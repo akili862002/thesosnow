@@ -15,16 +15,20 @@ export type EmergencyLevelEnum = EmergencyLevelEnumValues[number];
 
 export const location = pgTable("location", {
   id: uuid("id").primaryKey().defaultRandom(),
+  summary: text("summary"),
   note: text("note"),
   lat: real("lat").notNull(),
   lng: real("lng").notNull(),
   address: text("address"),
   emergencyLevel: emergencyLevelEnum("emergency_level").default("medium"),
+  tags: text("tags").array(),
   labelId: uuid("label_id").references(() => label.id, {
     onDelete: "set null",
   }),
   ...timestamps,
 });
+
+export type Location = typeof location.$inferSelect;
 
 export const locationRelations = relations(location, ({ one, many }) => ({
   victims: many(victim),

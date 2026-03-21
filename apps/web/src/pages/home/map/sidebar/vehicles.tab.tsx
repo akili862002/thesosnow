@@ -129,7 +129,9 @@ export const VehicleTab: React.FC = () => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
                       <DropdownMenuItem
-                        onClick={() => openVehicleModal({ vehicle })}
+                        onClick={() =>
+                          openVehicleModal({ vehicleId: vehicle.id })
+                        }
                       >
                         <Pencil />
                         Edit
@@ -138,7 +140,9 @@ export const VehicleTab: React.FC = () => {
                         variant="destructive"
                         onClick={() => {
                           if (
-                            confirm("Are you sure you want to delete this vehicle?")
+                            confirm(
+                              "Are you sure you want to delete this vehicle?",
+                            )
                           ) {
                             deleteMutation.mutate({ id: vehicle.id });
                           }

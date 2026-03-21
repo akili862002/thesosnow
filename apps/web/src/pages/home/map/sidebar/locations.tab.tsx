@@ -2,13 +2,14 @@ import { api, RouterInputs } from "@/trpc/react";
 import {
   Navigation,
   Ellipsis,
-  Phone,
   Pencil,
   Trash,
   User,
   ArrowDownUp,
   Search,
   Loader2,
+  ChevronsUp,
+  ChevronUp,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,8 @@ import { useSocket } from "@/context/socket.context";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "use-debounce";
+import { HighestPriorityIcon } from "@/icons/priority.icons";
+import { Badge } from "@/components/ui/badge";
 
 type Sort = RouterInputs["location"]["findMany"]["sort"];
 
@@ -60,7 +63,7 @@ const sortOptions: {
   },
 ];
 
-export const VictimTab: React.FC = props => {
+export const LocationsTab: React.FC = props => {
   const { socket } = useSocket();
   const { flyToLocation } = useMapContext();
   const removeLocationMutation = api.location.delete.useMutation();
@@ -137,31 +140,49 @@ export const VictimTab: React.FC = props => {
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.15, ease: "easeOut" }}
-                onClick={() => flyToLocation(loc, 18.5)}
+                // onClick={() => flyToLocation(loc, 18.5)}
               >
-                <div className="p-2 relative rounded-md border hover:border-neutral-300 bg-white cursor-pointer flex gap-2 items-start">
+                <div className="p-2 relative rounded-md border hover:border-neutral-300 bg-white flex gap-2 items-start">
                   <div
-                    className={cn("shrink-0 w-1 h-5 rounded-full", {
-                      "bg-red-500": loc.emergencyLevel === "critical",
-                      "bg-yellow-500": loc.emergencyLevel === "high",
-                      "bg-blue-500": loc.emergencyLevel === "medium",
+                    className={cn("shrink-0 [&>svg]:size-5", {
+                      "text-red-500 animate-pulse":
+                        loc.emergencyLevel === "critical",
+                      "text-yellow-500": loc.emergencyLevel === "high",
+                      "text-blue-500": loc.emergencyLevel === "medium",
                     })}
-                  ></div>
+                  >
+                    {loc.emergencyLevel === "critical" && (
+                      <HighestPriorityIcon />
+                    )}
+                    {loc.emergencyLevel === "high" && <ChevronsUp />}
+                    {loc.emergencyLevel === "medium" && <ChevronUp />}
+                  </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-slate-800 truncate text-sm">
-                      {loc.victims[0]?.fullname}
+                    <h3
+                      className="font-semibold text-slate-800 truncate text-sm hover:underline cursor-pointer"
+                      onClick={() => flyToLocation(loc, 18.5)}
+                    >
+                      {loc.summary || loc.title}
                     </h3>
-                    {loc.victims[0]?.phone && (
-                      <p className="text-xs text-muted-foreground mt-1 flex gap-1 items-center">
-                        <Phone className="size-3" />
-                        {loc.victims[0]?.phone}
-                      </p>
-                    )}
-                    {loc.note && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {loc.note}
-                      </p>
-                    )}
+                    <div className="text-xs text-muted-foreground mt-1">
+                      {loc.address}
+                    </div>
+                    <ul className="space-y-1 mt-1">
+                      {loc.victims.map(v => (
+                        <li className="text-xs text-muted-foreground p-1 border rounded-lg flex">
+                          <div className="font-semibold">{v.fullname}</div>
+                          <div className="mx-1">•</div>
+                          <div>{v.phone}</div>
+                        </li>
+                      ))}
+                    </ul>
+                    <ul className="flex gap-1 mt-1">
+                      {loc.tags?.map(tag => (
+                        <Badge key={tag} variant="secondary">
+                          {tag}
+                        </Badge>
+                      ))}
+                    </ul>
                     <div className="text-xs text-foreground mt-1">
                       {prettyDate(loc.createdAt)}
                     </div>
