@@ -1,11 +1,16 @@
-const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME as string;
-const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET as string;
+import { env } from "@/env";
 
-export async function uploadAvatar(file: File): Promise<string> {
+const CLOUD_NAME = env.VITE_CLOUDINARY_CLOUD_NAME;
+const UPLOAD_PRESET = env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
+export async function uploadImage(
+  file: File,
+  folder = "sosnow",
+): Promise<string> {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("upload_preset", UPLOAD_PRESET);
-  formData.append("folder", "sosnow/rescuers");
+  formData.append("folder", folder);
 
   const response = await fetch(
     `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
@@ -20,3 +25,6 @@ export async function uploadAvatar(file: File): Promise<string> {
   const data = await response.json();
   return data.secure_url as string;
 }
+
+export const uploadAvatar = (file: File) =>
+  uploadImage(file, "sosnow/rescuers");

@@ -189,7 +189,7 @@ export const LocationsTab: React.FC = props => {
                         </li>
                       ))}
                     </ul>
-                    <ul className="flex gap-1 mt-1">
+                    <ul className="flex gap-1 mt-1 flex-wrap">
                       {loc.tags?.map(tag => (
                         <Badge key={tag} variant="secondary">
                           {tag}
@@ -231,9 +231,7 @@ export const LocationsTab: React.FC = props => {
                           variant="destructive"
                           onClick={() => {
                             if (
-                              confirm(
-                                "Bạn có chắc chắn muốn xóa vị trí này?",
-                              )
+                              confirm("Bạn có chắc chắn muốn xóa vị trí này?")
                             ) {
                               removeLocationMutation.mutate({ id: loc.id });
                             }

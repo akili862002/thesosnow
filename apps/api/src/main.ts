@@ -1,4 +1,4 @@
-import { appRouter } from "@repo/api/root";
+import { appRouter, webhookRouter } from "@repo/api/root";
 import { createContext } from "@repo/api/context";
 import { env } from "@repo/api/env";
 import { createBunHttpHandler } from "trpc-bun-adapter";
@@ -31,7 +31,7 @@ const bunHandler = createBunHttpHandler({
 const server = Bun.serve({
   // ...bunHandler,
   port: env.PORT,
-  fetch(request, server) {
+  async fetch(request, server) {
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
@@ -56,6 +56,10 @@ const server = Bun.serve({
       const headers = new Headers(request.headers);
       headers.set("content-type", "application/json");
       trpcRequest = new Request(request, { headers });
+    }
+
+    if (url.pathname.startsWith("/webhook/elevenlabs")) {
+      return await webhookRouter.elevenLabsWebhook(request);
     }
 
     return (

@@ -108,11 +108,6 @@ export const VehicleTab: React.FC = () => {
                   <h3 className="font-semibold text-slate-800 truncate text-sm">
                     {vehicle.name || "Chưa đặt tên"}
                   </h3>
-                  {vehicle.tags && (
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {vehicle.tags}
-                    </p>
-                  )}
                   {vehicle.note && (
                     <p className="text-xs text-muted-foreground mt-0.5 truncate">
                       {vehicle.note}

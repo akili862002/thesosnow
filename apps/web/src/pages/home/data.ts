@@ -1,5 +1,9 @@
 export const provinceOptions = [
   {
+    label: "TP.HCM",
+    latlng: [10.790061, 106.687781],
+  },
+  {
     label: "Phú Yên",
     latlng: [13.212299508194226, 109.10991171720488],
   },

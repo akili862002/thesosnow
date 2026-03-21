@@ -12,7 +12,6 @@ import {
 import { useSocket } from "@/context/socket.context";
 import { Button } from "@/components/ui/button";
 import { MessageCircleIcon, MoreVerticalIcon, PhoneIcon } from "lucide-react";
-import { Link } from "react-router-dom";
 import { paths } from "@/paths";
 import {
   DropdownMenu,

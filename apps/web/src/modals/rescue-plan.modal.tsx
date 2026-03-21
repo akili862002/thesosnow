@@ -94,13 +94,18 @@ function PickerList<T extends { id: string }>({
     );
   const sorted = sortSelected
     ? [...items].sort((a, b) => {
-      const aSelected = selected.includes(a.id) ? 0 : 1;
-      const bSelected = selected.includes(b.id) ? 0 : 1;
-      return aSelected - bSelected;
-    })
+        const aSelected = selected.includes(a.id) ? 0 : 1;
+        const bSelected = selected.includes(b.id) ? 0 : 1;
+        return aSelected - bSelected;
+      })
     : items;
   return (
-    <div className={cn("w-full max-h-40 overflow-y-auto border rounded-lg divide-y", disabled && "pointer-events-none opacity-60")}>
+    <div
+      className={cn(
+        "w-full max-h-60 overflow-y-auto border rounded-lg divide-y",
+        disabled && "pointer-events-none opacity-60",
+      )}
+    >
       {sorted.map(item => {
         const isSelected = selected.includes(item.id);
         return (
@@ -114,7 +119,7 @@ function PickerList<T extends { id: string }>({
           >
             <div
               className={cn(
-                "size-4 rounded border flex items-center justify-center flex-shrink-0",
+                "size-4 rounded border flex items-center justify-center shrink-0",
                 isSelected ? checkColor : "border-input",
               )}
             >
@@ -135,7 +140,14 @@ const DescriptionField: React.FC<{
   onGenerate: () => void;
   defaultPreview?: boolean;
   disabled?: boolean;
-}> = ({ control, selectedLocationIds, isPending, onGenerate, defaultPreview = true, disabled = false }) => {
+}> = ({
+  control,
+  selectedLocationIds,
+  isPending,
+  onGenerate,
+  defaultPreview = true,
+  disabled = false,
+}) => {
   const [preview, setPreview] = useState(defaultPreview);
 
   return (
@@ -365,7 +377,11 @@ export const RescuePlanModal: React.FC = () => {
       <SheetContent className="w-[600px] sm:max-w-[600px]">
         <SheetHeader>
           <SheetTitle>
-            {isFullyReadOnly ? "Chi tiết kế hoạch cứu hộ" : isEdit ? "Chỉnh sửa kế hoạch cứu hộ" : "Tạo kế hoạch cứu hộ"}
+            {isFullyReadOnly
+              ? "Chi tiết kế hoạch cứu hộ"
+              : isEdit
+                ? "Chỉnh sửa kế hoạch cứu hộ"
+                : "Tạo kế hoạch cứu hộ"}
           </SheetTitle>
           <SheetDescription>
             {isFullyReadOnly
@@ -455,11 +471,11 @@ export const RescuePlanModal: React.FC = () => {
                         className={cn(
                           "text-xs flex-shrink-0",
                           location.emergencyLevel === "critical" &&
-                          "border-red-300 text-red-700 bg-red-50",
+                            "border-red-300 text-red-700 bg-red-50",
                           location.emergencyLevel === "high" &&
-                          "border-orange-300 text-orange-700 bg-orange-50",
+                            "border-orange-300 text-orange-700 bg-orange-50",
                           location.emergencyLevel === "medium" &&
-                          "border-yellow-300 text-yellow-700 bg-yellow-50",
+                            "border-yellow-300 text-yellow-700 bg-yellow-50",
                         )}
                       >
                         {capitalize(location.emergencyLevel)}
@@ -480,7 +496,9 @@ export const RescuePlanModal: React.FC = () => {
                   </span>
                 )}
                 {isRescuerLocked && (
-                  <span className="ml-1.5 text-xs text-muted-foreground italic">— đang làm nhiệm vụ</span>
+                  <span className="ml-1.5 text-xs text-muted-foreground italic">
+                    — đang làm nhiệm vụ
+                  </span>
                 )}
               </Label>
               <PickerList
@@ -509,13 +527,13 @@ export const RescuePlanModal: React.FC = () => {
                         className={cn(
                           "text-xs px-1.5 py-0.5 rounded-full flex-shrink-0",
                           rescuer.status === "available" &&
-                          "bg-green-100 text-green-700",
+                            "bg-green-100 text-green-700",
                           rescuer.status === "on_mission" &&
-                          "bg-blue-100 text-blue-700",
+                            "bg-blue-100 text-blue-700",
                           rescuer.status === "off_duty" &&
-                          "bg-gray-100 text-gray-600",
+                            "bg-gray-100 text-gray-600",
                           rescuer.status === "injured" &&
-                          "bg-red-100 text-red-700",
+                            "bg-red-100 text-red-700",
                         )}
                       >
                         {rescuer.status === "on_mission"
@@ -584,8 +602,6 @@ export const RescuePlanModal: React.FC = () => {
                 })
               }
             />
-
-
 
             {!isFullyReadOnly && (
               <Button disabled={isPending} type="submit" className="w-full">
