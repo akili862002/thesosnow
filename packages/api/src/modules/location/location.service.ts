@@ -157,17 +157,20 @@ export class LocationService {
 
   async generateSummary(location: Location, victims: Victim[]) {
     const summary = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-5.2",
       messages: [
         {
           role: "user",
-          content: `Dưới đây là thông tin một ca cứu hộ. Hãy viết một câu tóm tắt ngắn gọn (1 câu, tối đa 15 từ) về tình trạng khẩn cấp từ dữ liệu sau (KHÔNG nêu địa chỉ, không nêu chi tiết cá nhân), chỉ nhấn mạnh mức độ khẩn cấp hoặc loại sự cố cần cứu trợ. Lưu ý: Chỉ trả về đúng nội dung câu tóm tắt, không thêm bất kỳ phần mở đầu hay kết luận nào.
+          content: `Bạn là chuyên gia điều phối cứu hộ khẩn cấp. Dựa trên dữ liệu sau, hãy viết một câu tóm tắt thật ngắn gọn (duy nhất 1 câu, dưới 15 từ) mô tả tình trạng hoặc nhu cầu cứu trợ của ca này. Chỉ tập trung vào mức độ khẩn cấp hoặc loại sự cố, không liệt kê địa chỉ cụ thể, không thông tin cá nhân như tên, tuổi, giới tính, số lượng hay vị trí. Không thêm phần mở đầu/kết luận, không bắt đầu bằng dấu gạch đầu dòng, không có tiền tố/tiền đề, chỉ trả về câu tóm tắt cuối cùng.
 Dữ liệu:
 ${JSON.stringify({ location, victims })}
-Ví dụ đầu ra: 
-- "Có 1 người bị tai nạn và cần cứu hộ"
-- "Có người đang bị thương nặng cần cứu giúp"
-- "Trường hợp cấp cứu y tế tại hiện trường"
+
+Ví dụ đúng output: 
+- Người bị thương nặng cần sơ cứu gấp
+- Trường hợp khẩn cấp: cần hỗ trợ y tế ngay lập tức
+- Sự cố nguy hiểm, cần cứu hộ khẩn cấp
+
+Chỉ trả về chính xác một câu tóm tắt, không thêm gì ngoài câu này.
 `,
         },
       ],

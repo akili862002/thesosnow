@@ -30,6 +30,7 @@ import { Input } from "@/components/ui/input";
 import { useDebounce } from "use-debounce";
 import { HighestPriorityIcon } from "@/icons/priority.icons";
 import { Badge } from "@/components/ui/badge";
+import { div } from "motion/react-client";
 
 type Sort = RouterInputs["location"]["findMany"]["sort"];
 
@@ -175,11 +176,13 @@ export const LocationsTab: React.FC = props => {
                       className="font-semibold text-slate-800 truncate text-sm hover:underline cursor-pointer"
                       onClick={() => flyToLocation(loc, 18.5)}
                     >
-                      {loc.summary || loc.title}
+                      {loc.title}
                     </h3>
-                    <div className="text-xs text-muted-foreground mt-1">
-                      {loc.address}
-                    </div>
+                    {loc.summary && (
+                      <div className="text-sm text-muted-foreground mt-1 italic">
+                        {loc.summary}
+                      </div>
+                    )}
                     <ul className="space-y-1 mt-1">
                       {loc.victims.map(v => (
                         <li className="text-xs text-muted-foreground p-1 border rounded-lg flex px-2">
@@ -196,6 +199,10 @@ export const LocationsTab: React.FC = props => {
                         </Badge>
                       ))}
                     </ul>
+
+                    <div className="text-xs text-muted-foreground mt-1">
+                      {loc.address}
+                    </div>
                     <div className="text-xs text-foreground mt-1">
                       {prettyDate(loc.createdAt)}
                     </div>
@@ -217,10 +224,10 @@ export const LocationsTab: React.FC = props => {
                           <User />
                           Xem chi tiết
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
+                        {/* <DropdownMenuItem>
                           <Pencil />
                           Chỉnh sửa
-                        </DropdownMenuItem>
+                        </DropdownMenuItem> */}
                         <DropdownMenuItem
                           onClick={() => flyToLocation(loc, 16.5)}
                         >
