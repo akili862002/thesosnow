@@ -11,6 +11,7 @@ import { NuqsAdapter } from "nuqs/adapters/react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { paths } from "./paths.ts";
 import VictimsPage from "./pages/victims/victims.page.tsx";
+import RescuersPage from "./pages/rescuers/rescuers.page.tsx";
 import CallPage from "./pages/call/call.page.tsx";
 import ChatPage from "./pages/chat/chat.page.tsx";
 import ConversationsPage from "./pages/conversations/conversations.page.tsx";
@@ -27,6 +28,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path={paths.home()} element={<HomePage />} />
                 <Route path={paths.victims()} element={<VictimsPage />} />
                 <Route path={paths.vehicles()} element={<VehiclesPage />} />
+                <Route path={paths.rescuers()} element={<RescuersPage />} />
                 <Route path={paths.call()} element={<CallPage />} />
                 <Route path={paths.chat()} element={<ChatPage />} />
                 <Route

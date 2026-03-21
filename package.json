@@ -17,10 +17,11 @@
     "db:studio:prod": "cd packages/db && dotenv -e ../../apps/api/.env.prod -- bunx drizzle-kit studio"
   },
   "devDependencies": {
+    "dotenv-cli": "^11.0.0",
     "prettier": "^3.7.4",
+    "text-case": "^1.2.10",
     "turbo": "^2.7.5",
-    "typescript": "5.9.2",
-    "text-case": "^1.2.10"
+    "typescript": "5.9.2"
   },
   "engines": {
     "node": ">=18"
@@ -31,7 +32,7 @@
     "packages/*"
   ],
   "dependencies": {
-    "dotenv": "^16.4.7",
+    "dotenv": "^17.3.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "react-leaflet": "^5.0.0"
   }
