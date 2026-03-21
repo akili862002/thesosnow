@@ -92,12 +92,26 @@ export class LocationService {
   }
 
   async findById(id: string) {
-    return this.db.query.location.findFirst({
+    const location = await this.db.query.location.findFirst({
       where: eq(tables.location.id, id),
       with: {
-        victims: true,
+        victims: {
+          with: {
+            tags: true,
+          },
+        },
+        label: true,
       },
     });
+    if (!location) return null;
+
+    return {
+      ...location,
+      victims: location.victims.map(victim => ({
+        ...victim,
+        tags: victim.tags.map(tag => tag.name),
+      })),
+    };
   }
 
   async create(input: CreateLocationInputDto) {

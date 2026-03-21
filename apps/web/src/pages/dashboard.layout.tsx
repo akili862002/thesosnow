@@ -5,7 +5,6 @@ import {
   MessagesSquare,
   Shield,
   Users,
-  Car,
   ClipboardList,
   Helicopter,
 } from "lucide-react";

@@ -1,4 +1,4 @@
-import { pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { pgEnum, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { timestamps } from "./share";
 
 export const vehicle = pgTable("vehicle", {
@@ -6,6 +6,8 @@ export const vehicle = pgTable("vehicle", {
   image: text("image"),
   name: text("name"),
   note: text("note"),
-  tags: text("tags"),
+  tags: text("tags").array().default([]),
   ...timestamps,
 });
+
+export type Vehicle = typeof vehicle.$inferSelect;

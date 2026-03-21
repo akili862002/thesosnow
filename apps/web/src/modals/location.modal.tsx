@@ -223,7 +223,7 @@ export const CreateLocationModal: React.FC = () => {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium text-muted-foreground">
-                        Victim #{index + 1}
+                        #{index + 1}
                       </span>
                       {fields.length > 1 && (
                         <Button
@@ -320,7 +320,7 @@ export const CreateLocationModal: React.FC = () => {
                 {args.lat.toFixed(6)}, {args.lng.toFixed(6)}
               </p>
               <Button disabled={createLocationMutation.isPending} type="submit">
-                Add victim
+                Save
               </Button>
             </SheetPanel>
           </form>

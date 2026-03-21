@@ -20,7 +20,14 @@ import { toastManager } from "@/components/ui/toast";
 import { Label } from "@/components/ui/label";
 import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles, Loader2, Check, AlertCircle, Eye, Pencil } from "lucide-react";
+import {
+  Sparkles,
+  Loader2,
+  Check,
+  AlertCircle,
+  Eye,
+  Pencil,
+} from "lucide-react";
 import Markdown from "react-markdown";
 import { capitalize } from "@/lib/text";
 import { cn } from "@/lib/utils";
@@ -76,12 +83,14 @@ function PickerList<T extends { id: string }>({
   selectedBg?: string;
   checkColor?: string;
 }) {
-  if (loading) return <p className="text-sm text-muted-foreground py-2">Loading...</p>;
-  if (!items.length) return (
-    <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
-      <AlertCircle className="size-4" /> {emptyText}
-    </div>
-  );
+  if (loading)
+    return <p className="text-sm text-muted-foreground py-2">Loading...</p>;
+  if (!items.length)
+    return (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
+        <AlertCircle className="size-4" /> {emptyText}
+      </div>
+    );
   const sorted = sortSelected
     ? [...items].sort((a, b) => {
         const aSelected = selected.includes(a.id) ? 0 : 1;
@@ -102,10 +111,12 @@ function PickerList<T extends { id: string }>({
             )}
             onClick={() => onToggle(item.id)}
           >
-            <div className={cn(
-              "size-4 rounded border flex items-center justify-center flex-shrink-0",
-              isSelected ? checkColor : "border-input",
-            )}>
+            <div
+              className={cn(
+                "size-4 rounded border flex items-center justify-center flex-shrink-0",
+                isSelected ? checkColor : "border-input",
+              )}
+            >
               {isSelected && <Check className="size-3 text-white" />}
             </div>
             {renderItem(item)}
@@ -138,7 +149,9 @@ const DescriptionField: React.FC<{
                 onClick={() => setPreview(false)}
                 className={cn(
                   "flex items-center gap-1 px-2 py-0.5 rounded text-xs transition-colors",
-                  !preview ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
+                  !preview
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <Pencil className="size-3" /> Write
@@ -148,19 +161,27 @@ const DescriptionField: React.FC<{
                 onClick={() => setPreview(true)}
                 className={cn(
                   "flex items-center gap-1 px-2 py-0.5 rounded text-xs transition-colors",
-                  preview ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
+                  preview
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <Eye className="size-3" /> Preview
               </button>
               <div className="w-px h-4 bg-border mx-1" />
               <Button
-                type="button" variant="ghost" size="sm"
+                type="button"
+                variant="ghost"
+                size="sm"
                 className="h-7 text-xs gap-1 text-violet-600 hover:text-violet-700"
                 disabled={!selectedVictimIds.length || isPending}
                 onClick={onGenerate}
               >
-                {isPending ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3" />}
+                {isPending ? (
+                  <Loader2 className="size-3 animate-spin" />
+                ) : (
+                  <Sparkles className="size-3" />
+                )}
                 AI Generate
               </Button>
             </div>
@@ -171,7 +192,9 @@ const DescriptionField: React.FC<{
               {field.value ? (
                 <Markdown>{field.value}</Markdown>
               ) : (
-                <p className="text-muted-foreground italic">Nothing to preview.</p>
+                <p className="text-muted-foreground italic">
+                  Nothing to preview.
+                </p>
               )}
             </div>
           ) : (
@@ -183,10 +206,14 @@ const DescriptionField: React.FC<{
           )}
 
           {!selectedVictimIds.length && (
-            <p className="text-xs text-muted-foreground">Select victims to enable AI generation</p>
+            <p className="text-xs text-muted-foreground">
+              Select victims to enable AI generation
+            </p>
           )}
           {fieldState.error?.message && (
-            <p className="text-sm text-destructive">{fieldState.error.message}</p>
+            <p className="text-sm text-destructive">
+              {fieldState.error.message}
+            </p>
           )}
         </Field>
       )}
@@ -202,8 +229,13 @@ export const RescuePlanModal: React.FC = () => {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
-      title: "", description: "", status: "draft", priority: "medium",
-      victimIds: [], rescuerIds: [], vehicleIds: [],
+      title: "",
+      description: "",
+      status: "draft",
+      priority: "medium",
+      victimIds: [],
+      rescuerIds: [],
+      vehicleIds: [],
     },
   });
 
@@ -211,7 +243,7 @@ export const RescuePlanModal: React.FC = () => {
   const selectedRescuerIds = form.watch("rescuerIds");
   const selectedVehicleIds = form.watch("vehicleIds");
 
-  const victimsQuery  = api.victim.findMany.useQuery({}, { enabled: open });
+  const victimsQuery = api.victim.findMany.useQuery({}, { enabled: open });
   const rescuersQuery = api.rescuer.findMany.useQuery({}, { enabled: open });
   const vehiclesQuery = api.vehicle.findMany.useQuery({}, { enabled: open });
 
@@ -222,7 +254,12 @@ export const RescuePlanModal: React.FC = () => {
       utils.rescuer.findMany.invalidate();
       setOpen(false);
     },
-    onError: e => toastManager.add({ title: "Failed to create plan", description: e.message, type: "error" }),
+    onError: e =>
+      toastManager.add({
+        title: "Failed to create plan",
+        description: e.message,
+        type: "error",
+      }),
   });
 
   const updateMutation = api.rescuePlan.update.useMutation({
@@ -232,13 +269,27 @@ export const RescuePlanModal: React.FC = () => {
       utils.rescuer.findMany.invalidate();
       setOpen(false);
     },
-    onError: e => toastManager.add({ title: "Failed to update plan", description: e.message, type: "error" }),
+    onError: e =>
+      toastManager.add({
+        title: "Failed to update plan",
+        description: e.message,
+        type: "error",
+      }),
   });
 
-  const generateDescriptionMutation = api.rescuePlan.generateDescription.useMutation({
-    onSuccess: data => { form.setValue("description", data.description); toastManager.add({ title: "Description generated", type: "success" }); },
-    onError: e => toastManager.add({ title: "Failed to generate description", description: e.message, type: "error" }),
-  });
+  const generateDescriptionMutation =
+    api.rescuePlan.generateDescription.useMutation({
+      onSuccess: data => {
+        form.setValue("description", data.description);
+        toastManager.add({ title: "Description generated", type: "success" });
+      },
+      onError: e =>
+        toastManager.add({
+          title: "Failed to generate description",
+          description: e.message,
+          type: "error",
+        }),
+    });
 
   useEffect(() => {
     const onOpen = (openArgs?: OpenArgs) => {
@@ -256,7 +307,9 @@ export const RescuePlanModal: React.FC = () => {
       });
     };
     events.on("open", onOpen);
-    return () => { events.off("open", onOpen); };
+    return () => {
+      events.off("open", onOpen);
+    };
   }, [form]);
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -272,14 +325,20 @@ export const RescuePlanModal: React.FC = () => {
     }
   });
 
-  const toggleId = useCallback((field: "victimIds" | "rescuerIds" | "vehicleIds", id: string) => {
-    const current = form.getValues(field);
-    form.setValue(field, current.includes(id) ? current.filter(x => x !== id) : [...current, id]);
-  }, [form]);
+  const toggleId = useCallback(
+    (field: "victimIds" | "rescuerIds" | "vehicleIds", id: string) => {
+      const current = form.getValues(field);
+      form.setValue(
+        field,
+        current.includes(id) ? current.filter(x => x !== id) : [...current, id],
+      );
+    },
+    [form],
+  );
 
   const isEdit = !!args?.plan?.id;
   const isPending = createMutation.isPending || updateMutation.isPending;
-  const victims  = victimsQuery.data  ?? [];
+  const victims = victimsQuery.data ?? [];
   const rescuers = rescuersQuery.data ?? [];
   const vehicles = vehiclesQuery.data ?? [];
 
@@ -287,19 +346,28 @@ export const RescuePlanModal: React.FC = () => {
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent className="w-[600px] sm:max-w-[600px]">
         <SheetHeader>
-          <SheetTitle>{isEdit ? "Edit Rescue Plan" : "Create Rescue Plan"}</SheetTitle>
+          <SheetTitle>
+            {isEdit ? "Edit Rescue Plan" : "Create Rescue Plan"}
+          </SheetTitle>
           <SheetDescription>
-            {isEdit ? "Update this rescue plan." : "Assign victims, rescuers and vehicles to a new plan."}
+            {isEdit
+              ? "Update this rescue plan."
+              : "Assign victims, rescuers and vehicles to a new plan."}
           </SheetDescription>
         </SheetHeader>
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
           <SheetPanel className="space-y-5">
-
             <Controller
               name="title"
               control={form.control}
               render={props => (
-                <TextField autoFocus label="Title" placeholder="e.g. Northern District Group A" required {...props} />
+                <TextField
+                  autoFocus
+                  label="Title"
+                  placeholder="e.g. Northern District Group A"
+                  required
+                  {...props}
+                />
               )}
             />
 
@@ -326,7 +394,10 @@ export const RescuePlanModal: React.FC = () => {
                 render={props => (
                   <SelectField
                     label="Priority"
-                    options={["low", "medium", "high", "critical"].map(p => ({ label: capitalize(p), value: p }))}
+                    options={["low", "medium", "high", "critical"].map(p => ({
+                      label: capitalize(p),
+                      value: p,
+                    }))}
                     {...props}
                   />
                 )}
@@ -338,7 +409,9 @@ export const RescuePlanModal: React.FC = () => {
               <Label>
                 Victims
                 {selectedVictimIds.length > 0 && (
-                  <span className="ml-1.5 text-xs text-muted-foreground">({selectedVictimIds.length})</span>
+                  <span className="ml-1.5 text-xs text-muted-foreground">
+                    ({selectedVictimIds.length})
+                  </span>
                 )}
               </Label>
 
@@ -354,9 +427,13 @@ export const RescuePlanModal: React.FC = () => {
                 renderItem={victim => (
                   <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-sm font-medium truncate">{victim.fullname}</div>
+                      <div className="text-sm font-medium truncate">
+                        {victim.fullname}
+                      </div>
                       {victim.addressText && (
-                        <div className="text-xs text-muted-foreground truncate">{victim.addressText}</div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          {victim.addressText}
+                        </div>
                       )}
                     </div>
                     {victim.location?.emergencyLevel && (
@@ -364,9 +441,12 @@ export const RescuePlanModal: React.FC = () => {
                         variant="outline"
                         className={cn(
                           "text-xs flex-shrink-0",
-                          victim.location.emergencyLevel === "critical" && "border-red-300 text-red-700 bg-red-50",
-                          victim.location.emergencyLevel === "high"     && "border-orange-300 text-orange-700 bg-orange-50",
-                          victim.location.emergencyLevel === "medium"   && "border-yellow-300 text-yellow-700 bg-yellow-50",
+                          victim.location.emergencyLevel === "critical" &&
+                            "border-red-300 text-red-700 bg-red-50",
+                          victim.location.emergencyLevel === "high" &&
+                            "border-orange-300 text-orange-700 bg-orange-50",
+                          victim.location.emergencyLevel === "medium" &&
+                            "border-yellow-300 text-yellow-700 bg-yellow-50",
                         )}
                       >
                         {capitalize(victim.location.emergencyLevel)}
@@ -382,7 +462,11 @@ export const RescuePlanModal: React.FC = () => {
               control={form.control}
               selectedVictimIds={selectedVictimIds}
               isPending={generateDescriptionMutation.isPending}
-              onGenerate={() => generateDescriptionMutation.mutate({ victimIds: selectedVictimIds })}
+              onGenerate={() =>
+                generateDescriptionMutation.mutate({
+                  victimIds: selectedVictimIds,
+                })
+              }
             />
 
             {/* Rescuers */}
@@ -390,7 +474,9 @@ export const RescuePlanModal: React.FC = () => {
               <Label>
                 Rescuers
                 {selectedRescuerIds.length > 0 && (
-                  <span className="ml-1.5 text-xs text-muted-foreground">({selectedRescuerIds.length})</span>
+                  <span className="ml-1.5 text-xs text-muted-foreground">
+                    ({selectedRescuerIds.length})
+                  </span>
                 )}
               </Label>
               <PickerList
@@ -404,20 +490,32 @@ export const RescuePlanModal: React.FC = () => {
                 renderItem={rescuer => (
                   <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-sm font-medium truncate">{rescuer.fullName}</div>
+                      <div className="text-sm font-medium truncate">
+                        {rescuer.fullName}
+                      </div>
                       {rescuer.role && (
-                        <div className="text-xs text-muted-foreground capitalize">{rescuer.role}</div>
+                        <div className="text-xs text-muted-foreground capitalize">
+                          {rescuer.role}
+                        </div>
                       )}
                     </div>
                     {rescuer.status && (
-                      <span className={cn(
-                        "text-xs px-1.5 py-0.5 rounded-full flex-shrink-0",
-                        rescuer.status === "available"  && "bg-green-100 text-green-700",
-                        rescuer.status === "on_mission" && "bg-blue-100 text-blue-700",
-                        rescuer.status === "off_duty"   && "bg-gray-100 text-gray-600",
-                        rescuer.status === "injured"    && "bg-red-100 text-red-700",
-                      )}>
-                        {rescuer.status === "on_mission" ? "On Mission" : capitalize(rescuer.status)}
+                      <span
+                        className={cn(
+                          "text-xs px-1.5 py-0.5 rounded-full flex-shrink-0",
+                          rescuer.status === "available" &&
+                            "bg-green-100 text-green-700",
+                          rescuer.status === "on_mission" &&
+                            "bg-blue-100 text-blue-700",
+                          rescuer.status === "off_duty" &&
+                            "bg-gray-100 text-gray-600",
+                          rescuer.status === "injured" &&
+                            "bg-red-100 text-red-700",
+                        )}
+                      >
+                        {rescuer.status === "on_mission"
+                          ? "On Mission"
+                          : capitalize(rescuer.status)}
                       </span>
                     )}
                   </div>
@@ -430,7 +528,9 @@ export const RescuePlanModal: React.FC = () => {
               <Label>
                 Vehicles
                 {selectedVehicleIds.length > 0 && (
-                  <span className="ml-1.5 text-xs text-muted-foreground">({selectedVehicleIds.length})</span>
+                  <span className="ml-1.5 text-xs text-muted-foreground">
+                    ({selectedVehicleIds.length})
+                  </span>
                 )}
               </Label>
               <PickerList
@@ -443,9 +543,13 @@ export const RescuePlanModal: React.FC = () => {
                 checkColor="bg-orange-500 border-orange-500"
                 renderItem={vehicle => (
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium truncate">{vehicle.name}</div>
+                    <div className="text-sm font-medium truncate">
+                      {vehicle.name}
+                    </div>
                     {vehicle.note && (
-                      <div className="text-xs text-muted-foreground truncate">{vehicle.note}</div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        {vehicle.note}
+                      </div>
                     )}
                   </div>
                 )}
@@ -453,7 +557,15 @@ export const RescuePlanModal: React.FC = () => {
             </Field>
 
             <Button disabled={isPending} type="submit" className="w-full">
-              {isPending ? <><Loader2 className="size-4 mr-2 animate-spin" /> Saving...</> : isEdit ? "Save Changes" : "Create Plan"}
+              {isPending ? (
+                <>
+                  <Loader2 className="size-4 mr-2 animate-spin" /> Saving...
+                </>
+              ) : isEdit ? (
+                "Save Changes"
+              ) : (
+                "Create Plan"
+              )}
             </Button>
           </SheetPanel>
         </form>

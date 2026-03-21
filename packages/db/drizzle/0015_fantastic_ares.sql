@@ -1,1 +1,0 @@
-ALTER TABLE "rescuer" DROP COLUMN "avatar";

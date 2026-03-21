@@ -144,6 +144,19 @@ export const LocationsTab: React.FC = props => {
               >
                 <div className="p-2 relative rounded-md border hover:border-neutral-300 bg-white flex gap-2 items-start">
                   <div
+                    className={cn(
+                      "shrink-0 h-full absolute left-0 top-0 pl-0.5 py-2",
+                    )}
+                  >
+                    <div
+                      className={cn("h-full w-1 rounded-full", {
+                        "bg-red-500": loc.emergencyLevel === "critical",
+                        "bg-yellow-500": loc.emergencyLevel === "high",
+                        "bg-blue-500": loc.emergencyLevel === "medium",
+                      })}
+                    ></div>
+                  </div>
+                  <div
                     className={cn("shrink-0 [&>svg]:size-5", {
                       "text-red-500 animate-pulse":
                         loc.emergencyLevel === "critical",
@@ -169,7 +182,7 @@ export const LocationsTab: React.FC = props => {
                     </div>
                     <ul className="space-y-1 mt-1">
                       {loc.victims.map(v => (
-                        <li className="text-xs text-muted-foreground p-1 border rounded-lg flex">
+                        <li className="text-xs text-muted-foreground p-1 border rounded-lg flex px-2">
                           <div className="font-semibold">{v.fullname}</div>
                           <div className="mx-1">•</div>
                           <div>{v.phone}</div>

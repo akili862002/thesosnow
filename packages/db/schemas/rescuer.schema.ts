@@ -50,3 +50,5 @@ export const rescuer = pgTable("rescuer", {
   note: text("note"),
   ...timestamps,
 });
+
+export type Rescuer = typeof rescuer.$inferSelect;
