@@ -48,7 +48,7 @@ export const Header: React.FC<PropsWithChildren<{}>> = props => {
           }
         >
           <SelectTrigger>
-            <SelectValue placeholder="Select a location" />
+            <SelectValue placeholder="Chọn tỉnh thành" />
           </SelectTrigger>
           <SelectContent>
             {provinceOptions.map(location => (
@@ -70,11 +70,11 @@ export const Header: React.FC<PropsWithChildren<{}>> = props => {
           <DropdownMenuContent>
             <DropdownMenuItem onClick={() => openInNewTab(paths.call())}>
               <PhoneIcon className="w-4 h-4" />
-              Call
+              Gọi điện
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => openInNewTab(paths.chat())}>
               <MessageCircleIcon className="w-4 h-4" />
-              Chat
+              Nhắn tin
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -94,7 +94,7 @@ const ConnectionStatus: React.FC<PropsWithChildren<{}>> = props => {
     return (
       <div className="ml-4 text-orange-600 rounded-full px-2 text-xs flex gap-1 items-center">
         <div className="size-2 animate-pulse rounded-full bg-orange-600"></div>
-        Connecting...
+        Đang kết nối...
       </div>
     );
 
@@ -102,14 +102,14 @@ const ConnectionStatus: React.FC<PropsWithChildren<{}>> = props => {
     return (
       <div className="ml-4 text-green-600 rounded-full px-2 text-xs flex gap-1 items-center">
         <div className="size-2 animate-pulse rounded-full bg-green-600"></div>
-        Connected
+        Đã kết nối
       </div>
     );
 
   return (
     <div className="ml-4 text-red-600 rounded-full px-2 text-xs flex gap-1 items-center">
       <div className="size-2 animate-pulse rounded-full bg-red-600"></div>
-      Disconnected
+      Mất kết nối
     </div>
   );
 };

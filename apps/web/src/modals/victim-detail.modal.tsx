@@ -51,43 +51,43 @@ export const VictimDetailModal: React.FC = () => {
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent className="flex flex-col sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Victim Details</SheetTitle>
+          <SheetTitle>Chi tiết nạn nhân</SheetTitle>
           <SheetDescription>
-            Comprehensive view of the victim's information and interactions.
+            Xem đầy đủ thông tin và lịch sử liên hệ của nạn nhân.
           </SheetDescription>
         </SheetHeader>
 
         <div className="flex-1 overflow-hidden mt-6">
           {victimQuery.isLoading ? (
             <div className="flex justify-center p-8 text-muted-foreground">
-              Loading details...
+              Đang tải...
             </div>
           ) : !victim ? (
             <div className="flex justify-center p-8 text-muted-foreground">
-              Victim not found.
+              Không tìm thấy nạn nhân.
             </div>
           ) : (
             <Tabs defaultValue="info" className="w-full h-full flex flex-col p-2">
               <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="info">Basic Info</TabsTrigger>
-                <TabsTrigger value="interactions">Interactions</TabsTrigger>
+                <TabsTrigger value="info">Thông tin cơ bản</TabsTrigger>
+                <TabsTrigger value="interactions">Lịch sử liên hệ</TabsTrigger>
               </TabsList>
 
               <TabsContent value="info" className="flex-1 overflow-auto px-4 p-2">
                 <ScrollArea className="h-full mt-4 pr-4">
                   <div className="space-y-6">
                     <div>
-                      <h4 className="text-sm font-medium text-muted-foreground mb-1">Full Name</h4>
+                      <h4 className="text-sm font-medium text-muted-foreground mb-1">Họ tên</h4>
                       <p className="text-base font-semibold">{victim.fullname}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Phone</h4>
+                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Điện thoại</h4>
                         <p className="text-sm">{victim.phone || "-"}</p>
                       </div>
                       <div>
-                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Alt. Phone</h4>
+                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Điện thoại phụ</h4>
                         <p className="text-sm">{victim.phone2 || "-"}</p>
                       </div>
                     </div>
@@ -99,23 +99,23 @@ export const VictimDetailModal: React.FC = () => {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Age</h4>
+                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Tuổi</h4>
                         <p className="text-sm">{victim.age || "-"}</p>
                       </div>
                       <div>
-                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Gender</h4>
+                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Giới tính</h4>
                         <p className="text-sm capitalize">{victim.gender ? capitalize(victim.gender) : "-"}</p>
                       </div>
                     </div>
 
                     <div>
-                      <h4 className="text-sm font-medium text-muted-foreground mb-1">Address</h4>
+                      <h4 className="text-sm font-medium text-muted-foreground mb-1">Địa chỉ</h4>
                       <p className="text-sm">{victim.addressText || "-"}</p>
                     </div>
 
                     {victim.locationId && (
                       <div>
-                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Location Associated</h4>
+                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Vị trí liên kết</h4>
                         <p className="text-xs font-mono bg-muted p-2 rounded-md">
                           ID: {victim.locationId}
                         </p>
@@ -124,7 +124,7 @@ export const VictimDetailModal: React.FC = () => {
 
                     {victim.facebookURL && (
                       <div>
-                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Facebook URL</h4>
+                        <h4 className="text-sm font-medium text-muted-foreground mb-1">Facebook</h4>
                         <a
                           href={victim.facebookURL}
                           target="_blank"
@@ -137,9 +137,9 @@ export const VictimDetailModal: React.FC = () => {
                     )}
 
                     <div>
-                      <h4 className="text-sm font-medium text-muted-foreground mb-1">Notes</h4>
+                      <h4 className="text-sm font-medium text-muted-foreground mb-1">Ghi chú</h4>
                       <div className="bg-muted/50 p-3 rounded-md text-sm whitespace-pre-wrap min-h-[60px]">
-                        {victim.note || <span className="text-muted-foreground italic">No notes provided</span>}
+                        {victim.note || <span className="text-muted-foreground italic">Chưa có ghi chú</span>}
                       </div>
                     </div>
                   </div>
@@ -151,13 +151,13 @@ export const VictimDetailModal: React.FC = () => {
                   <div className="space-y-4">
                     {!victim.conversations || victim.conversations.length === 0 ? (
                       <div className="text-center p-8 text-sm text-muted-foreground bg-muted/30 rounded-lg">
-                        No previous interactions recorded.
+                        Chưa có lịch sử liên hệ.
                       </div>
                     ) : (
                       <div className="space-y-3">
                         {victim.conversations.map((conv, idx) => (
                           <div key={idx} className="bg-muted/30 border p-3 rounded-lg text-sm">
-                            <div className="font-medium text-xs text-muted-foreground mb-1">Interaction {idx + 1}</div>
+                            <div className="font-medium text-xs text-muted-foreground mb-1">Lần liên hệ {idx + 1}</div>
                             <p className="whitespace-pre-wrap">{conv}</p>
                           </div>
                         ))}

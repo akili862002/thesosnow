@@ -23,7 +23,7 @@ export default function ConversationsPage() {
     <DashboardLayout>
       <div className="p-4 space-y-4 mx-auto max-w-7xl">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Conversations</h1>
+          <h1 className="text-2xl font-bold">Cuộc hội thoại</h1>
         </div>
 
         <div className="">
@@ -31,11 +31,11 @@ export default function ConversationsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Agent</TableHead>
-                  <TableHead className="text-right">Call Duration</TableHead>
-                  <TableHead className="text-right">Messages</TableHead>
-                  <TableHead className="text-right">Call status</TableHead>
+                  <TableHead>Ngày</TableHead>
+                  <TableHead>Trợ lý</TableHead>
+                  <TableHead className="text-right">Thời lượng</TableHead>
+                  <TableHead className="text-right">Tin nhắn</TableHead>
+                  <TableHead className="text-right">Trạng thái</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -44,7 +44,7 @@ export default function ConversationsPage() {
                     <TableCell colSpan={5} className="w-full relative h-40">
                       <div className="flex items-center gap-2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                         <Spinner />
-                        Loading...
+                        Đang tải...
                       </div>
                     </TableCell>
                   </TableRow>
@@ -54,7 +54,7 @@ export default function ConversationsPage() {
                       colSpan={5}
                       className="text-center py-8 text-muted-foreground"
                     >
-                      No conversations found
+                      Không có cuộc hội thoại nào
                     </TableCell>
                   </TableRow>
                 ) : (

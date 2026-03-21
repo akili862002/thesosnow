@@ -49,7 +49,7 @@ export function ContextMenuMap() {
       navigator.clipboard.writeText(text).then(
         () => {
           toastManager.add({
-            title: "Coordinates copied to clipboard",
+            title: "Đã sao chép tọa độ",
             type: "success",
           });
         },
@@ -114,17 +114,17 @@ export function ContextMenuMap() {
       </div>
       <ContextMenuItem
         icon={<User />}
-        label="New victim"
+        label="Thêm nạn nhân"
         onClick={handleAddVictim}
       />
       <ContextMenuItem
         icon={<TriangleAlert />}
-        label="Add marker"
+        label="Thêm điểm đánh dấu"
         onClick={handleCreateMarker}
       />
       <ContextMenuItem
         icon={<CopyIcon />}
-        label="Copy coordinates"
+        label="Sao chép tọa độ"
         onClick={handleCopyLatLng}
       />
     </div>

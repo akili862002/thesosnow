@@ -150,7 +150,7 @@ export const MarkerModal = () => {
       <SheetPopup>
         <SheetHeader>
           <SheetTitle>
-            {isEditMode ? "Edit Marker" : "Create Marker"}
+            {isEditMode ? "Chỉnh sửa điểm đánh dấu" : "Tạo điểm đánh dấu"}
           </SheetTitle>
         </SheetHeader>
         <SheetPanel>
@@ -160,7 +160,7 @@ export const MarkerModal = () => {
           >
             {createMarker.isError && (
               <Alert variant="error">
-                <AlertTitle>Failed to create marker</AlertTitle>
+                <AlertTitle>Tạo điểm đánh dấu thất bại</AlertTitle>
                 <AlertDescription>
                   {createMarker.error.message}
                 </AlertDescription>
@@ -168,7 +168,7 @@ export const MarkerModal = () => {
             )}
             {updateMarker.isError && (
               <Alert variant="error">
-                <AlertTitle>Failed to update marker</AlertTitle>
+                <AlertTitle>Cập nhật điểm đánh dấu thất bại</AlertTitle>
                 <AlertDescription>
                   {updateMarker.error?.message}
                 </AlertDescription>
@@ -211,8 +211,8 @@ export const MarkerModal = () => {
               control={form.control}
               render={props => (
                 <TextField
-                  label="Name"
-                  helperText="Name of the marker"
+                  label="Tên"
+                  helperText="Tên của điểm đánh dấu"
                   {...props}
                 />
               )}
@@ -221,7 +221,7 @@ export const MarkerModal = () => {
               name="note"
               control={form.control}
               render={props => (
-                <TextField label="Note" placeholder="Optional" {...props} />
+                <TextField label="Ghi chú" placeholder="Tùy chọn" {...props} />
               )}
             />
             <div className="flex gap-2 mt-6!">
@@ -236,17 +236,17 @@ export const MarkerModal = () => {
                   disabled={deleteMarker.isPending}
                 >
                   <Trash className="size-4" />
-                  Delete Marker
+                  Xóa điểm đánh dấu
                 </Button>
               )}
               <Button type="submit" disabled={isLoading}>
                 {isLoading
                   ? isEditMode
-                    ? "Updating..."
-                    : "Creating..."
+                    ? "Đang cập nhật..."
+                    : "Đang tạo..."
                   : isEditMode
-                    ? "Update Marker"
-                    : "Create Marker"}
+                    ? "Cập nhật"
+                    : "Tạo mới"}
               </Button>
             </div>
           </form>

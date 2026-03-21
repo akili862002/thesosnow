@@ -38,7 +38,7 @@ export default function VehiclesPage() {
   const deleteVehicleMutation = api.vehicle.delete.useMutation({
     onSuccess: () => {
       toastManager.add({
-        title: "Vehicle deleted successfully",
+        title: "Đã xóa phương tiện",
         type: "success",
       });
       utils.vehicle.findMany.invalidate();
@@ -46,7 +46,7 @@ export default function VehiclesPage() {
     },
     onError: error => {
       toastManager.add({
-        title: "Failed to delete vehicle",
+        title: "Xóa phương tiện thất bại",
         description: error.message,
         type: "error",
       });
@@ -60,15 +60,15 @@ export default function VehiclesPage() {
     <DashboardLayout>
       <div className="p-4 space-y-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Vehicles</h1>
+          <h1 className="text-2xl font-bold">Phương tiện</h1>
           <div className="flex items-center gap-4">
             <Input
-              placeholder="Search by name..."
+              placeholder="Tìm theo tên..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-64"
             />
-            <Button onClick={() => openVehicleModal()}>Create Vehicle</Button>
+            <Button onClick={() => openVehicleModal()}>Thêm phương tiện</Button>
           </div>
         </div>
 
@@ -77,10 +77,10 @@ export default function VehiclesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Image</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Tags</TableHead>
-                  <TableHead>Note</TableHead>
+                  <TableHead>Ảnh</TableHead>
+                  <TableHead>Tên</TableHead>
+                  <TableHead>Nhãn</TableHead>
+                  <TableHead>Ghi chú</TableHead>
                   <TableHead />
                 </TableRow>
               </TableHeader>
@@ -88,7 +88,7 @@ export default function VehiclesPage() {
                 {vehiclesQuery.isLoading ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center py-8">
-                      Loading...
+                      Đang tải...
                     </TableCell>
                   </TableRow>
                 ) : vehicles.length === 0 ? (
@@ -97,7 +97,7 @@ export default function VehiclesPage() {
                       colSpan={5}
                       className="text-center py-8 text-muted-foreground"
                     >
-                      No vehicles found
+                      Không tìm thấy phương tiện
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -160,15 +160,14 @@ export default function VehiclesPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>Bạn có chắc chắn không?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the
-              vehicle record and remove its data from our servers.
+              Hành động này không thể hoàn tác. Thông tin phương tiện sẽ bị xóa vĩnh viễn khỏi hệ thống.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogClose
-              render={<Button variant="outline">Cancel</Button>}
+              render={<Button variant="outline">Hủy</Button>}
             />
             <AlertDialogClose
               render={
@@ -179,7 +178,7 @@ export default function VehiclesPage() {
                   }
                   disabled={deleteVehicleMutation.isPending}
                 >
-                  {deleteVehicleMutation.isPending ? "Deleting..." : "Delete"}
+                  {deleteVehicleMutation.isPending ? "Đang xóa..." : "Xóa"}
                 </Button>
               }
             />

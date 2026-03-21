@@ -33,14 +33,14 @@ export const MapToolbar: React.FC = () => {
         <div className="z-50 absolute bottom-6 right-3 bg-white px-4 py-3 text-sm rounded-xl shadow-lg flex gap-2">
           <Waypoints className="size-6 mt-2" />
           <div>
-            <div className="font-medium">Shape drawing mode</div>
+            <div className="font-medium">Chế độ vẽ hình</div>
             <div className="text-xs">
-              Click on the map to add each point of the shape.
+              Nhấp vào bản đồ để thêm từng điểm của hình.
               <br />
-              To finish, click on the starting point to close the area.
+              Để kết thúc, nhấp vào điểm bắt đầu để đóng vùng.
             </div>
             <div className="text-xs mt-1">
-              <Kbd>Esc</Kbd> to cancel drawing at any time.
+              <Kbd>Esc</Kbd> để hủy vẽ bất kỳ lúc nào.
             </div>
           </div>
           <div>
@@ -55,14 +55,14 @@ export const MapToolbar: React.FC = () => {
         <div className="z-50 absolute bottom-6 right-3 bg-white px-4 py-3 text-sm rounded-xl shadow-lg flex gap-2">
           <Lasso className="size-6 mt-2 text-blue-500" />
           <div>
-            <div className="font-medium">Zone selection mode</div>
+            <div className="font-medium">Chế độ chọn vùng</div>
             <div className="text-xs">
-              Click on the map to draw a zone around victims.
+              Nhấp vào bản đồ để vẽ vùng xung quanh nạn nhân.
               <br />
-              Click the starting point to finish and open the plan modal.
+              Nhấp điểm bắt đầu để hoàn thành và mở form tạo kế hoạch.
             </div>
             <div className="text-xs mt-1">
-              <Kbd>Esc</Kbd> to cancel at any time.
+              <Kbd>Esc</Kbd> để hủy bất kỳ lúc nào.
             </div>
           </div>
           <div>

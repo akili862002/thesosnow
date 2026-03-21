@@ -54,7 +54,7 @@ export const VehicleModal: React.FC = () => {
   const createMutation = api.vehicle.create.useMutation({
     onSuccess: () => {
       toastManager.add({
-        title: "Vehicle created successfully",
+        title: "Đã thêm phương tiện",
         type: "success",
       });
       utils.vehicle.findMany.invalidate();
@@ -65,7 +65,7 @@ export const VehicleModal: React.FC = () => {
   const updateMutation = api.vehicle.update.useMutation({
     onSuccess: () => {
       toastManager.add({
-        title: "Vehicle updated successfully",
+        title: "Đã cập nhật phương tiện",
         type: "success",
       });
       utils.vehicle.findMany.invalidate();
@@ -134,24 +134,24 @@ export const VehicleModal: React.FC = () => {
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>{isEdit ? "Edit vehicle" : "Create vehicle"}</SheetTitle>
+          <SheetTitle>{isEdit ? "Chỉnh sửa phương tiện" : "Thêm phương tiện"}</SheetTitle>
           <SheetDescription>
             {isEdit
-              ? "Update vehicle details."
-              : "Enter vehicle details to create."}
+              ? "Cập nhật thông tin phương tiện."
+              : "Nhập thông tin phương tiện mới."}
           </SheetDescription>
         </SheetHeader>
         {isEdit && vehicleQuery.isLoading ? (
           <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
             <Loader2 className="size-6 animate-spin mb-2" />
-            <p className="text-sm">Loading vehicle...</p>
+            <p className="text-sm">Đang tải phương tiện...</p>
           </div>
         ) : (
           <form onSubmit={form.handleSubmit(handleSubmit)}>
             <SheetPanel className="space-y-4">
               {createMutation.isError && (
                 <Alert>
-                  <AlertTitle>Failed to create</AlertTitle>
+                  <AlertTitle>Tạo mới thất bại</AlertTitle>
                   <AlertDescription>
                     {createMutation.error.message}
                   </AlertDescription>
@@ -159,7 +159,7 @@ export const VehicleModal: React.FC = () => {
               )}
               {updateMutation.isError && (
                 <Alert>
-                  <AlertTitle>Failed to update</AlertTitle>
+                  <AlertTitle>Cập nhật thất bại</AlertTitle>
                   <AlertDescription>
                     {updateMutation.error.message}
                   </AlertDescription>
@@ -172,8 +172,8 @@ export const VehicleModal: React.FC = () => {
                 render={props => (
                   <TextField
                     autoFocus
-                    label="Name"
-                    placeholder="e.g Toyota Hilux"
+                    label="Tên"
+                    placeholder="VD: Xuồng cứu hộ 01"
                     required
                     {...props}
                   />
@@ -184,7 +184,7 @@ export const VehicleModal: React.FC = () => {
                 control={form.control}
                 render={props => (
                   <TextField
-                    label="Image URL"
+                    label="URL hình ảnh"
                     placeholder="https://example.com/image.jpg"
                     {...props}
                   />
@@ -195,8 +195,8 @@ export const VehicleModal: React.FC = () => {
                 control={form.control}
                 render={props => (
                   <TextField
-                    label="Tags"
-                    placeholder="e.g rescue, transport"
+                    label="Thẻ tag"
+                    placeholder="VD: cứu hộ, vận chuyển"
                     {...props}
                   />
                 )}
@@ -206,9 +206,9 @@ export const VehicleModal: React.FC = () => {
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field>
-                    <Label>Note</Label>
+                    <Label>Ghi chú</Label>
                     <Textarea
-                      placeholder="Any additional notes..."
+                      placeholder="Ghi chú thêm..."
                       {...field}
                       rows={3}
                     />
@@ -225,12 +225,12 @@ export const VehicleModal: React.FC = () => {
                 {isPending ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    {isEdit ? "Saving..." : "Creating..."}
+                    {isEdit ? "Đang lưu..." : "Đang tạo..."}
                   </>
                 ) : isEdit ? (
-                  "Save Changes"
+                  "Lưu thay đổi"
                 ) : (
-                  "Create Vehicle"
+                  "Thêm phương tiện"
                 )}
               </Button>
             </SheetPanel>

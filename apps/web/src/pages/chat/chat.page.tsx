@@ -116,13 +116,13 @@ export const ChatPage: React.FC = () => {
           {
             id: "system-welcome",
             role: "ai",
-            text: "Hi! I am your SOS AI assistant. How can I help you today?",
+            text: "Xin chào! Tôi là trợ lý SOS AI. Tôi có thể giúp gì cho bạn?",
           },
         ]);
       } catch (error) {
         console.error("Error starting conversation:", error);
         setAgentState("disconnected");
-        setErrorMessage("Unable to start AI chat right now. Please try again.");
+        setErrorMessage("Không thể kết nối trợ lý AI lúc này. Vui lòng thử lại.");
       }
     },
     [conversation],
@@ -176,12 +176,12 @@ export const ChatPage: React.FC = () => {
     <div className="flex items-center justify-center bg-accent">
       <div className="w-full h-screen flex justify-between max-w-lg md:border-x flex-col items-center gap-6 p-8">
         <div className="flex flex-col w-full items-center gap-2 text-center">
-          <h1 className="text-2xl font-semibold">Chat with SOS AI</h1>
+          <h1 className="text-2xl font-semibold">Nhắn tin với SOS AI</h1>
           {errorMessage ? (
             <p className="text-sm text-destructive">{errorMessage}</p>
           ) : !hasEnteredPhoneNumber ? (
             <p className="text-base text-muted-foreground">
-              Enter your phone number to start chatting with AI
+              Nhập số điện thoại để bắt đầu nhắn tin với AI
             </p>
           ) : (
             <div className="flex items-center gap-2">
@@ -197,7 +197,7 @@ export const ChatPage: React.FC = () => {
                   agentState
                 ) : (
                   <span className={cn(isConnected && "text-green-600")}>
-                    {isConnected ? "Connected" : "Disconnected"}
+                    {isConnected ? "Đã kết nối" : "Mất kết nối"}
                   </span>
                 )}
               </span>
@@ -207,7 +207,7 @@ export const ChatPage: React.FC = () => {
           {!hasEnteredPhoneNumber ? (
             <div className="w-full max-w-sm mt-8 space-y-3">
               <div className="text-sm text-muted-foreground text-left">
-                Your phone number
+                Số điện thoại của bạn
               </div>
               <Input
                 nativeInput
@@ -221,13 +221,13 @@ export const ChatPage: React.FC = () => {
                 disabled={!isValidPhoneNumber || isTransitioning}
                 className="w-full"
               >
-                {isTransitioning ? <Spinner className="size-5" /> : "Continue"}
+                {isTransitioning ? <Spinner className="size-5" /> : "Tiếp tục"}
               </Button>
             </div>
           ) : (
             <div className="w-full mt-6 flex-1 min-h-0 flex flex-col gap-3">
               <div className="text-xs text-muted-foreground text-left">
-                Chatting as: {submittedPhoneNumber}
+                Đang chat với tư cách: {submittedPhoneNumber}
               </div>
               <div className="rounded-lg border bg-background flex-1 min-h-[60vh]">
                 <ScrollArea className="h-full">
@@ -260,7 +260,7 @@ export const ChatPage: React.FC = () => {
                   value={chatInput}
                   onChange={event => setChatInput(event.target.value)}
                   placeholder={
-                    isConnected ? "Type your message..." : "Reconnecting..."
+                    isConnected ? "Nhập tin nhắn..." : "Đang kết nối lại..."
                   }
                   disabled={!isConnected}
                 />
@@ -277,7 +277,7 @@ export const ChatPage: React.FC = () => {
                 onClick={() => void handleEndChat()}
                 disabled={isTransitioning}
               >
-                End chat
+                Kết thúc chat
               </Button>
             </div>
           )}
@@ -286,8 +286,8 @@ export const ChatPage: React.FC = () => {
         <div className="flex pb-2 justify-center items-center">
           <div className="text-xs text-muted-foreground">
             {hasEnteredPhoneNumber
-              ? "You can now chat with AI."
-              : "Phone number is required before chat."}
+              ? "Bạn có thể bắt đầu nhắn tin với AI."
+              : "Cần nhập số điện thoại trước khi chat."}
           </div>
         </div>
       </div>
