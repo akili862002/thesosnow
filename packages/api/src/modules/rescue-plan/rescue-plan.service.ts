@@ -1,5 +1,6 @@
 import { Database, tables } from "@repo/db";
 import { eq, inArray, desc, and } from "drizzle-orm";
+import { TRPCError } from "@trpc/server";
 import type {
   CreateRescuePlanInputDto,
   FindRescuePlansInputDto,
@@ -22,7 +23,7 @@ export class RescuePlanService {
         : undefined,
       orderBy: [desc(tables.rescuePlan.createdAt)],
       with: {
-        victims: { with: { victim: true } },
+        locations: { with: { location: true } },
         rescuers: { with: { rescuer: true } },
         vehicles: { with: { vehicle: true } },
       },
@@ -34,24 +35,39 @@ export class RescuePlanService {
     return this.db.query.rescuePlan.findFirst({
       where: eq(tables.rescuePlan.id, id),
       with: {
-        victims: { with: { victim: true } },
+        locations: { with: { location: true } },
         rescuers: { with: { rescuer: true } },
         vehicles: { with: { vehicle: true } },
       },
     });
   }
 
+  private async generateTitle(locationIds?: string[]): Promise<string> {
+    if (!locationIds?.length) return "Giải cứu khẩn cấp";
+
+    const locs = await this.db.query.location.findMany({
+      where: inArray(tables.location.id, locationIds),
+      columns: { id: true, address: true },
+    });
+
+    const first = locs[0]?.address ?? "địa điểm không rõ";
+    if (locs.length === 1) return `Giải cứu tại ${first}`;
+    return `Giải cứu tại ${first} và ${locs.length - 1} địa điểm khác`;
+  }
+
   async create(input: CreateRescuePlanInputDto) {
-    const { victimIds, rescuerIds, vehicleIds, ...planData } = input;
+    const { locationIds, rescuerIds, vehicleIds, ...planData } = input;
+
+    const title = planData.title || await this.generateTitle(locationIds);
 
     const [plan] = await this.db
       .insert(tables.rescuePlan)
-      .values(planData)
+      .values({ ...planData, title })
       .returning();
 
-    if (victimIds?.length) {
-      await this.db.insert(tables.rescuePlanVictim).values(
-        victimIds.map(victimId => ({ planId: plan.id, victimId })),
+    if (locationIds?.length) {
+      await this.db.insert(tables.rescuePlanLocation).values(
+        locationIds.map(locationId => ({ planId: plan.id, locationId })),
       );
     }
 
@@ -72,7 +88,24 @@ export class RescuePlanService {
   }
 
   async update(input: UpdateRescuePlanInputDto) {
-    const { victimIds, rescuerIds, vehicleIds, ...planData } = input.data;
+    const { locationIds, rescuerIds, vehicleIds, ...planData } = input.data;
+
+    // Non-draft plans: only allow status changes
+    const existing = await this.db.query.rescuePlan.findFirst({
+      where: eq(tables.rescuePlan.id, input.id),
+      columns: { status: true, createdAt: true },
+    });
+    if (existing && existing.status !== "draft") {
+      const isStatusOnlyChange =
+        Object.keys(planData).length === 1 && "status" in planData &&
+        locationIds === undefined && rescuerIds === undefined && vehicleIds === undefined;
+      if (!isStatusOnlyChange) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "Chỉ có thể thay đổi trạng thái của kế hoạch đang hoạt động.",
+        });
+      }
+    }
 
     // Collect current rescuers before any changes (needed for sync when only status changes)
     const currentRescuerRows = await this.db.query.rescuePlanRescuer.findMany({
@@ -87,13 +120,13 @@ export class RescuePlanService {
         .where(eq(tables.rescuePlan.id, input.id));
     }
 
-    if (victimIds !== undefined) {
+    if (locationIds !== undefined) {
       await this.db
-        .delete(tables.rescuePlanVictim)
-        .where(eq(tables.rescuePlanVictim.planId, input.id));
-      if (victimIds.length) {
-        await this.db.insert(tables.rescuePlanVictim).values(
-          victimIds.map(victimId => ({ planId: input.id, victimId })),
+        .delete(tables.rescuePlanLocation)
+        .where(eq(tables.rescuePlanLocation.planId, input.id));
+      if (locationIds.length) {
+        await this.db.insert(tables.rescuePlanLocation).values(
+          locationIds.map(locationId => ({ planId: input.id, locationId })),
         );
       }
     }
@@ -124,10 +157,26 @@ export class RescuePlanService {
     const allAffected = [...new Set([...currentRescuerIds, ...(rescuerIds ?? [])])];
     await this.syncRescuerStatuses(allAffected);
 
+    // When a plan is completed, resolve all associated locations
+    if (planData.status === "completed") {
+      await this.resolveLocations(input.id);
+    }
+
     return this.findById(input.id);
   }
 
   async delete(id: string) {
+    const plan = await this.db.query.rescuePlan.findFirst({
+      where: eq(tables.rescuePlan.id, id),
+      columns: { status: true, createdAt: true },
+    });
+    if (plan && plan.status !== "draft") {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Chỉ có thể xóa kế hoạch ở trạng thái nháp.",
+      });
+    }
+
     // Collect rescuers before cascade deletes the junction rows
     const existing = await this.db.query.rescuePlanRescuer.findMany({
       where: eq(tables.rescuePlanRescuer.planId, id),
@@ -179,22 +228,36 @@ export class RescuePlanService {
     this.wsServer.emitRescuerModified();
   }
 
-  // ── AI: suggest victim groupings ────────────────────────────
-  async suggestVictimGroups() {
-    const victims = await this.db.query.victim.findMany({
-      with: { location: true },
+  // ── Resolve all locations of a completed plan ─────────────────
+  private async resolveLocations(planId: string) {
+    const locationRows = await this.db.query.rescuePlanLocation.findMany({
+      where: eq(tables.rescuePlanLocation.planId, planId),
     });
+    const locationIds = locationRows.map(r => r.locationId);
+    if (!locationIds.length) return;
 
-    if (!victims.length) return { groups: [] };
+    await this.db
+      .update(tables.location)
+      .set({ status: "safe", isResolved: true })
+      .where(inArray(tables.location.id, locationIds));
 
-    const victimSummaries = victims
-      .map(v =>
+    this.wsServer.emitLocationModified();
+  }
+
+  // ── AI: suggest location groupings ──────────────────────────
+  async suggestVictimGroups() {
+    const locations = await this.db.query.location.findMany();
+
+    if (!locations.length) return { groups: [] };
+
+    const locationSummaries = locations
+      .map(l =>
         [
-          `ID: ${v.id}`,
-          `Name: ${v.fullname}`,
-          `Address: ${v.addressText ?? "unknown"}`,
-          `Emergency: ${v.location?.emergencyLevel ?? "unknown"}`,
-          `Note: ${v.note ?? "none"}`,
+          `ID: ${l.id}`,
+          `Address: ${l.address ?? "unknown"}`,
+          `Emergency: ${l.emergencyLevel ?? "unknown"}`,
+          `Summary: ${l.summary ?? "none"}`,
+          `Note: ${l.note ?? "none"}`,
         ].join(", "),
       )
       .join("\n");
@@ -210,39 +273,37 @@ export class RescuePlanService {
         },
         {
           role: "user",
-          content: `Given these victims, suggest optimal groupings for rescue teams. Group by proximity (same area/address), emergency severity, and situation type. Each group should be manageable by one rescue team (2–5 victims max).
+          content: `Given these rescue locations, suggest optimal groupings for rescue teams. Group by proximity, emergency severity, and situation type. Each group should be manageable by one rescue team (2–5 locations max).
 
-Victims:
-${victimSummaries}
+Locations:
+${locationSummaries}
 
-Respond with JSON: { "groups": [{ "name": string, "victimIds": string[], "reasoning": string }] }`,
+Respond with JSON: { "groups": [{ "name": string, "locationIds": string[], "reasoning": string }] }`,
         },
       ],
     });
 
     const content = response.choices[0]?.message?.content ?? "{}";
     const parsed = JSON.parse(content) as {
-      groups: { name: string; victimIds: string[]; reasoning: string }[];
+      groups: { name: string; locationIds: string[]; reasoning: string }[];
     };
     return parsed;
   }
 
-  // ── AI: generate plan description from selected victims ──────
+  // ── AI: generate plan description from selected locations ────
   async generateDescription(input: GenerateDescriptionInputDto) {
-    const victims = await this.db.query.victim.findMany({
-      where: inArray(tables.victim.id, input.victimIds),
-      with: { location: true, tags: true },
+    const locations = await this.db.query.location.findMany({
+      where: inArray(tables.location.id, input.locationIds),
     });
 
-    const summaries = victims
-      .map(v =>
+    const summaries = locations
+      .map(l =>
         [
-          `Name: ${v.fullname}`,
-          `Phone: ${v.phone ?? "N/A"}`,
-          `Address: ${v.addressText ?? "unknown"}`,
-          `Emergency level: ${v.location?.emergencyLevel ?? "unknown"}`,
-          `Condition notes: ${v.note ?? "none"}`,
-          `Tags: ${v.tags?.map(t => t.name).join(", ") || "none"}`,
+          `Address: ${l.address ?? "unknown"}`,
+          `Emergency level: ${l.emergencyLevel ?? "unknown"}`,
+          `Summary: ${l.summary ?? "none"}`,
+          `Notes: ${l.note ?? "none"}`,
+          `Tags: ${l.tags?.join(", ") || "none"}`,
         ].join("; "),
       )
       .join("\n");
@@ -253,13 +314,13 @@ Respond with JSON: { "groups": [{ "name": string, "victimIds": string[], "reason
         {
           role: "system",
           content:
-            "You are an experienced disaster response coordinator writing operational rescue plans.",
+            "Bạn là một điều phối viên cứu hộ thảm họa giàu kinh nghiệm, chuyên viết kế hoạch cứu hộ tác chiến. Luôn trả lời bằng tiếng Việt.",
         },
         {
           role: "user",
-          content: `Write a concise rescue plan description for the team assigned to the following victims. Include: situation summary, key actions, medical supplies and equipment to bring, safety precautions, and expected challenges. Keep it practical and under 200 words.
+          content: `Viết mô tả kế hoạch cứu hộ ngắn gọn cho đội được phân công đến các địa điểm sau. Bao gồm: tóm tắt tình huống, các hành động chính, thiết bị và vật tư y tế cần mang theo, biện pháp an toàn, và những thách thức dự kiến. Giữ nội dung thực tế và dưới 200 từ. Viết bằng tiếng Việt.
 
-Victims:
+Địa điểm:
 ${summaries}`,
         },
       ],

@@ -15,6 +15,13 @@
       "when": 1774089853450,
       "tag": "0001_known_exiles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1742515200000,
+      "tag": "0002_rescue_plan_location",
+      "breakpoints": true
     }
   ]
 }
