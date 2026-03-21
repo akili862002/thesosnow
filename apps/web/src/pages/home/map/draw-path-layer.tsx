@@ -1,12 +1,16 @@
-import { useEffect, useState, useCallback } from "react";
-import { Source, Layer, Marker } from "react-map-gl/maplibre";
-import { useMapContext } from "./map.context";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { Source, Layer, Marker, useControl } from "react-map-gl/maplibre";
 import { useToolbarContext } from "./toolbar/toolbar.context";
 import { LatLng } from "../types";
 import { api } from "@/trpc/react";
 import { toastManager } from "@/components/ui/toast";
 import { COLORS } from "../data";
-import type { LineLayerSpecification } from "maplibre-gl";
+import type {
+  IControl,
+  Map as MaplibreMap,
+  MapMouseEvent,
+  LineLayerSpecification,
+} from "maplibre-gl";
 
 const dashLinePaint: LineLayerSpecification["paint"] = {
   "line-color": "#ef4444",
@@ -22,6 +26,13 @@ const previewLinePaint: LineLayerSpecification["paint"] = {
   "line-dasharray": [4, 4],
 };
 
+class DrawControl implements IControl {
+  onAdd() {
+    return document.createElement("div");
+  }
+  onRemove() {}
+}
+
 export function DrawPathLayer() {
   const {
     mode,
@@ -31,7 +42,9 @@ export function DrawPathLayer() {
     setSelectedMarker,
   } = useToolbarContext();
   const [mousePosition, setMousePosition] = useState<LatLng | null>(null);
-  const { map } = useMapContext();
+  const mapRef = useRef<MaplibreMap | null>(null);
+
+  const stateRef = useRef({ mode, drawingPoints, addDrawingPoint, closeAndSavePath: () => {} });
 
   const createMakerMutation = api.marker.create.useMutation({
     onSuccess: created => {
@@ -75,51 +88,62 @@ export function DrawPathLayer() {
     cancelDrawing();
   }, [drawingPoints, cancelDrawing, createMakerMutation]);
 
-  useEffect(() => {
-    if (!map) return;
-    const m = map.getMap();
+  stateRef.current = { mode, drawingPoints, addDrawingPoint, closeAndSavePath };
 
-    const handleClick = (e: maplibregl.MapMouseEvent) => {
-      if (mode !== "draw-path") return;
+  const handleClick = useCallback((e: MapMouseEvent) => {
+    const { mode, drawingPoints, addDrawingPoint, closeAndSavePath } =
+      stateRef.current;
+    const m = mapRef.current;
+    if (mode !== "draw-path" || !m) return;
 
-      if (drawingPoints.length >= 3) {
-        const startPoint = drawingPoints[0];
-        const clickedPixel = m.project([e.lngLat.lng, e.lngLat.lat]);
-        const startPixel = m.project([startPoint.lng, startPoint.lat]);
-        const distance = Math.sqrt(
-          Math.pow(clickedPixel.x - startPixel.x, 2) +
-            Math.pow(clickedPixel.y - startPixel.y, 2),
-        );
-        if (distance < 15) return;
+    if (drawingPoints.length >= 3) {
+      const startPoint = drawingPoints[0];
+      const clickedPixel = m.project([e.lngLat.lng, e.lngLat.lat]);
+      const startPixel = m.project([startPoint.lng, startPoint.lat]);
+      const distance = Math.sqrt(
+        Math.pow(clickedPixel.x - startPixel.x, 2) +
+          Math.pow(clickedPixel.y - startPixel.y, 2),
+      );
+      if (distance < 15) {
+        closeAndSavePath();
+        return;
       }
+    }
 
-      addDrawingPoint({ lat: e.lngLat.lat, lng: e.lngLat.lng });
-    };
+    addDrawingPoint({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+  }, []);
 
-    const handleMouseMove = (e: maplibregl.MapMouseEvent) => {
-      if (mode === "draw-path") {
-        setMousePosition({ lat: e.lngLat.lat, lng: e.lngLat.lng });
-      }
-    };
+  const handleMouseMove = useCallback((e: MapMouseEvent) => {
+    if (stateRef.current.mode === "draw-path") {
+      setMousePosition({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+    }
+  }, []);
 
-    const handleMouseOut = () => {
-      if (mode === "draw-path") setMousePosition(null);
-    };
+  const handleMouseOut = useCallback(() => {
+    if (stateRef.current.mode === "draw-path") setMousePosition(null);
+  }, []);
 
-    m.on("click", handleClick);
-    m.on("mousemove", handleMouseMove);
-    m.on("mouseout", handleMouseOut);
-
-    return () => {
+  useControl(
+    () => new DrawControl(),
+    ({ map }) => {
+      const m = map.getMap();
+      mapRef.current = m;
+      m.on("click", handleClick);
+      m.on("mousemove", handleMouseMove);
+      m.on("mouseout", handleMouseOut);
+    },
+    ({ map }) => {
+      const m = map.getMap();
       m.off("click", handleClick);
       m.off("mousemove", handleMouseMove);
       m.off("mouseout", handleMouseOut);
-    };
-  }, [map, mode, drawingPoints, addDrawingPoint]);
+      mapRef.current = null;
+    },
+  );
 
   useEffect(() => {
-    if (!map) return;
-    const m = map.getMap();
+    const m = mapRef.current;
+    if (!m) return;
     if (mode === "draw-path") {
       m.dragPan.disable();
     } else {
@@ -128,7 +152,7 @@ export function DrawPathLayer() {
     return () => {
       m.dragPan.enable();
     };
-  }, [mode, map]);
+  }, [mode]);
 
   if (mode !== "draw-path" || drawingPoints.length === 0) return null;
 

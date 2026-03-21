@@ -5,10 +5,12 @@ import { api, RouterOutputs } from "@/trpc/react";
 
 export type Location = RouterOutputs["location"]["findMany"][number];
 export type Marker = RouterOutputs["marker"]["findMany"][number];
+export type Vehicle = RouterOutputs["vehicle"]["findMany"][number];
 
 const AppContext = createContext<{
   locations: Location[];
   markers: Marker[];
+  vehicles: Vehicle[];
 }>(null as any);
 
 export const useAppContext = () => useContext(AppContext);
@@ -30,6 +32,13 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     },
   );
 
+  const vehicleQuery = api.vehicle.findMany.useQuery(
+    {},
+    {
+      placeholderData: prev => prev || [],
+    },
+  );
+
   useEffect(() => {
     if (!socket) return;
 
@@ -39,8 +48,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     socket.on("marker:modified", () => {
       markerQuery.refetch();
     });
-
-    // socket.on("path:modified", () => {});
+    socket.on("vehicle:modified", () => {
+      vehicleQuery.refetch();
+    });
   }, [socket]);
 
   return (
@@ -48,6 +58,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       value={{
         locations: locationQuery.data || [],
         markers: markerQuery.data || [],
+        vehicles: vehicleQuery.data || [],
       }}
     >
       {children}

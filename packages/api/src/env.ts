@@ -10,6 +10,7 @@ export const envSchema = z.object({
   ELEVENLABS_API_KEY: z.string(),
   ELEVENLABS_WEBHOOK_SECRET: z.string(),
   GOONG_MAP_API_KEY: z.string(),
+  OPENAI_API_KEY: z.string(),
 });
 
 export const env = envSchema.parse(process.env);
