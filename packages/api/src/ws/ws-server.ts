@@ -56,6 +56,10 @@ class WsServer {
     this.io.emit("vehicle:modified");
   }
 
+  public emitRescuerModified() {
+    this.io.emit("rescuer:modified");
+  }
+
   public getHandler() {
     return this.engine.handler();
   }

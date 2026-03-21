@@ -4,4 +4,5 @@ export interface ServerToClientEvents {
   "victim:modified": () => void;
   "marker:modified": () => void;
   "vehicle:modified": () => void;
+  "rescuer:modified": () => void;
 }

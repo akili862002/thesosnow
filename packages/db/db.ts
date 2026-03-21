@@ -9,6 +9,16 @@ import * as vehicleSchema from "./schemas/vehicle.schema";
 import * as rescuerSchema from "./schemas/rescuer.schema";
 
 export { genderEnumValues } from "./schemas/victim.schema";
+export {
+  rescuerRoleEnumValues,
+  rescuerStatusEnumValues,
+  rescuerExperienceLevelEnumValues,
+} from "./schemas/rescuer.schema";
+export type {
+  RescuerRoleEnumValues,
+  RescuerStatusEnumValues,
+  RescuerExperienceLevelEnumValues,
+} from "./schemas/rescuer.schema";
 
 const schema = {
   ...victimsSchema,
