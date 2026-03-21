@@ -16,9 +16,9 @@ export const Sidebar: React.FC = () => {
         <Tabs value={tab} onValueChange={setTab} className="w-full">
           <div className="border-b">
             <TabsList variant="underline">
-              <TabsTab value="victims">Victims ({locations.length})</TabsTab>
-              <TabsTab value="markers">Markers ({markers.length})</TabsTab>
-              <TabsTab value="vehicles">Vehicles ({vehicles.length})</TabsTab>
+              <TabsTab value="victims">Nạn nhân ({locations.length})</TabsTab>
+              <TabsTab value="markers">Điểm đánh dấu ({markers.length})</TabsTab>
+              <TabsTab value="vehicles">Phương tiện ({vehicles.length})</TabsTab>
             </TabsList>
           </div>
         </Tabs>

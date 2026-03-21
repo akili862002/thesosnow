@@ -65,10 +65,10 @@ export const LocationDetailModal = () => {
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <User className="size-5 text-slate-500" />
-            Location details
+            Chi tiết vị trí
           </SheetTitle>
           <SheetDescription>
-            View information for this location and its victims.
+            Xem thông tin vị trí và các nạn nhân liên quan.
           </SheetDescription>
         </SheetHeader>
         <SheetPanel className="space-y-1">
@@ -90,17 +90,17 @@ export const LocationDetailModal = () => {
                 <div className="py-1">
                   <DetailRow
                     icon={<User />}
-                    label="Full name"
+                    label="Họ tên"
                     value={victim.fullname}
                   />
                   <DetailRow
                     icon={<Phone />}
-                    label="Phone"
+                    label="Điện thoại"
                     value={victim.phone}
                   />
                   <DetailRow
                     icon={<Phone />}
-                    label="Phone 2"
+                    label="Điện thoại phụ"
                     value={victim.phone2}
                   />
                   <DetailRow
@@ -110,17 +110,17 @@ export const LocationDetailModal = () => {
                   />
                   <DetailRow
                     icon={<Calendar />}
-                    label="Age"
+                    label="Tuổi"
                     value={victim.age}
                   />
                   <DetailRow
                     icon={<User />}
-                    label="Gender"
+                    label="Giới tính"
                     value={victim.gender}
                   />
                   <DetailRow
                     icon={<MapPin />}
-                    label="Address"
+                    label="Địa chỉ"
                     value={victim.addressText}
                   />
                   <DetailRow
@@ -131,7 +131,7 @@ export const LocationDetailModal = () => {
                   />
                   <DetailRow
                     icon={<MessageSquare />}
-                    label="Note"
+                    label="Ghi chú"
                     value={victim.note}
                   />
                 </div>

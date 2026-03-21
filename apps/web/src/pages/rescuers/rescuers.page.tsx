@@ -37,19 +37,19 @@ const statusColors: Record<string, string> = {
 };
 
 const statusLabels: Record<string, string> = {
-  available: "Available",
-  on_mission: "On Mission",
-  off_duty: "Off Duty",
-  injured: "Injured",
+  available: "Sẵn sàng",
+  on_mission: "Đang làm nhiệm vụ",
+  off_duty: "Nghỉ phép",
+  injured: "Bị thương",
 };
 
 const roleLabels: Record<string, string> = {
-  medic: "Medic",
-  diver: "Diver",
-  firefighter: "Firefighter",
-  mountain_rescue: "Mountain Rescue",
-  logistics: "Logistics",
-  coordinator: "Coordinator",
+  medic: "Y tá / Cứu thương",
+  diver: "Thợ lặn",
+  firefighter: "Lính cứu hỏa",
+  mountain_rescue: "Cứu hộ núi",
+  logistics: "Hậu cần",
+  coordinator: "Điều phối viên",
 };
 
 
@@ -94,13 +94,13 @@ export default function RescuersPage() {
 
   const deleteMutation = api.rescuer.delete.useMutation({
     onSuccess: () => {
-      toastManager.add({ title: "Rescuer deleted successfully", type: "success" });
+      toastManager.add({ title: "Đã xóa cứu hộ viên", type: "success" });
       utils.rescuer.findMany.invalidate();
       setDeleteId(null);
     },
     onError: error => {
       toastManager.add({
-        title: "Failed to delete rescuer",
+        title: "Xóa cứu hộ viên thất bại",
         description: error.message,
         type: "error",
       });
@@ -114,15 +114,15 @@ export default function RescuersPage() {
     <DashboardLayout>
       <div className="p-4 space-y-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Rescue Team</h1>
+          <h1 className="text-2xl font-bold">Đội cứu hộ</h1>
           <div className="flex items-center gap-4">
             <Input
-              placeholder="Search by name or phone..."
+              placeholder="Tìm kiếm theo tên hoặc số điện thoại..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-64"
             />
-            <Button onClick={() => openRescuerModal()}>Add Rescuer</Button>
+            <Button onClick={() => openRescuerModal()}>Thêm cứu hộ viên</Button>
           </div>
         </div>
 
@@ -130,11 +130,11 @@ export default function RescuersPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Member</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Current Plan</TableHead>
+                <TableHead>Thành viên</TableHead>
+                <TableHead>Điện thoại</TableHead>
+                <TableHead>Vai trò</TableHead>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead>Kế hoạch hiện tại</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -142,7 +142,7 @@ export default function RescuersPage() {
               {rescuersQuery.isLoading ? (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-8">
-                    Loading...
+                    Đang tải...
                   </TableCell>
                 </TableRow>
               ) : rescuers.length === 0 ? (
@@ -151,7 +151,7 @@ export default function RescuersPage() {
                     colSpan={7}
                     className="text-center py-8 text-muted-foreground"
                   >
-                    No rescuers found
+                    Không tìm thấy cứu hộ viên
                   </TableCell>
                 </TableRow>
               ) : (
@@ -201,7 +201,7 @@ export default function RescuersPage() {
                       {rescuerPlanMap.has(rescuer.id) ? (
                         <span className="font-medium text-neutral-700">{rescuerPlanMap.get(rescuer.id)}</span>
                       ) : (
-                        <span className="text-muted-foreground">Not assigned to any plan</span>
+                        <span className="text-muted-foreground">Chưa được phân công kế hoạch</span>
                       )}
                     </TableCell>
                     <TableCell>
@@ -246,14 +246,13 @@ export default function RescuersPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>Bạn có chắc chắn muốn xóa?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the
-              rescuer record.
+              Hành động này không thể hoàn tác. Thông tin cứu hộ viên sẽ bị xóa vĩnh viễn.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline">Cancel</Button>} />
+            <AlertDialogClose render={<Button variant="outline">Hủy</Button>} />
             <AlertDialogClose
               render={
                 <Button
@@ -261,7 +260,7 @@ export default function RescuersPage() {
                   onClick={() => deleteId && deleteMutation.mutate({ id: deleteId })}
                   disabled={deleteMutation.isPending}
                 >
-                  {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                  {deleteMutation.isPending ? "Đang xóa..." : "Xóa"}
                 </Button>
               }
             />

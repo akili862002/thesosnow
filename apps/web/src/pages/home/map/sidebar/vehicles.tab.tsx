@@ -36,12 +36,12 @@ export const VehicleTab: React.FC = () => {
 
   const deleteMutation = api.vehicle.delete.useMutation({
     onSuccess: () => {
-      toastManager.add({ title: "Vehicle deleted", type: "success" });
+      toastManager.add({ title: "Đã xóa phương tiện", type: "success" });
       vehicleQuery.refetch();
     },
     onError: error => {
       toastManager.add({
-        title: "Failed to delete vehicle",
+        title: "Xóa phương tiện thất bại",
         description: error.message,
         type: "error",
       });
@@ -60,7 +60,7 @@ export const VehicleTab: React.FC = () => {
       <div className="flex gap-1 w-full py-4">
         <div className="flex-1 relative">
           <Input
-            placeholder="Search vehicles..."
+            placeholder="Tìm kiếm phương tiện..."
             value={searchValue}
             onChange={e => setSearchValue(e.target.value)}
             className="pl-6"
@@ -77,9 +77,9 @@ export const VehicleTab: React.FC = () => {
       {vehicles.length === 0 ? (
         <div className="h-full flex flex-col items-center justify-center text-muted-foreground p-3 text-center py-12">
           <Car size={40} className="mb-4 opacity-20" />
-          <p className="text-sm">No vehicles added yet.</p>
+          <p className="text-sm">Chưa có phương tiện nào được thêm.</p>
           <p className="text-xs mt-1 opacity-70">
-            Click the + button to add a vehicle.
+            Nhấn nút + để thêm phương tiện.
           </p>
         </div>
       ) : (
@@ -96,7 +96,7 @@ export const VehicleTab: React.FC = () => {
                 {vehicle.image ? (
                   <img
                     src={vehicle.image}
-                    alt={vehicle.name || "Vehicle"}
+                    alt={vehicle.name || "Phương tiện"}
                     className="w-8 h-8 rounded object-cover shrink-0"
                   />
                 ) : (
@@ -106,7 +106,7 @@ export const VehicleTab: React.FC = () => {
                 )}
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-slate-800 truncate text-sm">
-                    {vehicle.name || "Untitled"}
+                    {vehicle.name || "Chưa đặt tên"}
                   </h3>
                   {vehicle.tags && (
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -134,14 +134,14 @@ export const VehicleTab: React.FC = () => {
                         }
                       >
                         <Pencil />
-                        Edit
+                        Chỉnh sửa
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         variant="destructive"
                         onClick={() => {
                           if (
                             confirm(
-                              "Are you sure you want to delete this vehicle?",
+                              "Bạn có chắc chắn muốn xóa phương tiện này?",
                             )
                           ) {
                             deleteMutation.mutate({ id: vehicle.id });
@@ -149,7 +149,7 @@ export const VehicleTab: React.FC = () => {
                         }}
                       >
                         <Trash />
-                        Delete
+                        Xóa
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

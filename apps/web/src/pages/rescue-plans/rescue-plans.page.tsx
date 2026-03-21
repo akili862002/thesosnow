@@ -44,10 +44,10 @@ type Plan = {
 };
 
 const COLUMNS: { status: PlanStatus; label: string }[] = [
-  { status: "draft",     label: "DRAFT"     },
-  { status: "active",    label: "ACTIVE"    },
-  { status: "completed", label: "COMPLETED" },
-  { status: "cancelled", label: "CANCELLED" },
+  { status: "draft",     label: "NHÁP"         },
+  { status: "active",    label: "ĐANG HOẠT ĐỘNG" },
+  { status: "completed", label: "HOÀN THÀNH"   },
+  { status: "cancelled", label: "ĐÃ HỦY"       },
 ];
 
 const PRIORITY_LEFT: Record<Priority, string> = {
@@ -65,7 +65,7 @@ const PRIORITY_DOT: Record<Priority, string> = {
 };
 
 const PRIORITY_LABEL: Record<Priority, string> = {
-  low: "Low", medium: "Medium", high: "High", critical: "Critical",
+  low: "Thấp", medium: "Trung bình", high: "Cao", critical: "Khẩn cấp",
 };
 
 const AVATAR_COLORS = [
@@ -105,18 +105,18 @@ export default function RescuePlansPage() {
       utils.rescuePlan.findMany.invalidate();
       utils.rescuer.findMany.invalidate();
     },
-    onError: e => toastManager.add({ title: "Failed to move plan", description: e.message, type: "error" }),
+    onError: e => toastManager.add({ title: "Di chuyển kế hoạch thất bại", description: e.message, type: "error" }),
   });
 
   const deleteMutation = api.rescuePlan.delete.useMutation({
     onSuccess: () => {
-      toastManager.add({ title: "Plan deleted", type: "success" });
+      toastManager.add({ title: "Đã xóa kế hoạch", type: "success" });
       utils.rescuePlan.findMany.invalidate();
       utils.rescuer.findMany.invalidate();
       setDeleteId(null);
     },
     onError: e => {
-      toastManager.add({ title: "Failed to delete", description: e.message, type: "error" });
+      toastManager.add({ title: "Xóa thất bại", description: e.message, type: "error" });
       setDeleteId(null);
     },
   });
@@ -177,16 +177,16 @@ export default function RescuePlansPage() {
     <DashboardLayout>
       <div className="flex flex-col h-full">
         <div className="flex items-center justify-between px-5 py-3 border-b shrink-0">
-          <h1 className="font-semibold text-base">Board</h1>
+          <h1 className="font-semibold text-base">Bảng kế hoạch</h1>
           <Button size="sm" onClick={() => openRescuePlanModal()}>
             <Plus className="size-3.5 mr-1" />
-            Create
+            Tạo mới
           </Button>
         </div>
 
         {plansQuery.isLoading ? (
           <div className="flex-1 flex items-center justify-center text-sm text-muted-foreground">
-            Loading...
+            Đang tải...
           </div>
         ) : (
           <DndContext sensors={sensors} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd}>
@@ -221,13 +221,13 @@ export default function RescuePlansPage() {
       <AlertDialog open={!!deleteId} onOpenChange={o => !o && setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this rescue plan?</AlertDialogTitle>
+            <AlertDialogTitle>Xóa kế hoạch cứu hộ này?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. All assignments will be removed.
+              Hành động này không thể hoàn tác. Tất cả phân công sẽ bị xóa.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline">Cancel</Button>} />
+            <AlertDialogClose render={<Button variant="outline">Hủy</Button>} />
             <AlertDialogClose
               render={
                 <Button
@@ -235,7 +235,7 @@ export default function RescuePlansPage() {
                   disabled={deleteMutation.isPending}
                   onClick={() => deleteId && deleteMutation.mutate({ id: deleteId })}
                 >
-                  {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                  {deleteMutation.isPending ? "Đang xóa..." : "Xóa"}
                 </Button>
               }
             />
@@ -291,7 +291,7 @@ const KanbanColumn: React.FC<{
         onClick={() => openRescuePlanModal({ defaultStatus: col.status })}
       >
         <Plus className="size-3.5" />
-        Create issue
+        Tạo kế hoạch
       </button>
     </div>
   );
@@ -369,19 +369,19 @@ const PlanCard: React.FC<{
         <div className="flex items-center gap-3 pt-0.5">
           {plan.victims.length > 0 && (
             <div className="flex items-center gap-1">
-              <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wide">Victims</span>
+              <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wide">Nạn nhân</span>
               <span className="text-xs font-semibold text-neutral-600">{plan.victims.length}</span>
             </div>
           )}
           {plan.vehicles.length > 0 && (
             <div className="flex items-center gap-1">
-              <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wide">Vehicles</span>
+              <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wide">Phương tiện</span>
               <span className="text-xs font-semibold text-neutral-600">{plan.vehicles.length}</span>
             </div>
           )}
           {plan.rescuers.length > 0 && (
             <div className="flex items-center gap-1">
-              <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wide">Rescuers</span>
+              <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wide">Cứu hộ viên</span>
               <span className="text-xs font-semibold text-neutral-600">{plan.rescuers.length}</span>
             </div>
           )}

@@ -39,19 +39,19 @@ const sortOptions: {
 }[] = [
   {
     id: "newest",
-    label: "Newest",
+    label: "Mới nhất",
   },
   {
     id: "oldest",
-    label: "Oldest",
+    label: "Cũ nhất",
   },
   {
     id: "priority-desc",
-    label: "Highest priority first",
+    label: "Ưu tiên cao nhất trước",
   },
   {
     id: "priority-asc",
-    label: "Lowest priority first",
+    label: "Ưu tiên thấp nhất trước",
   },
   {
     id: "a-z",
@@ -92,7 +92,7 @@ export const LocationsTab: React.FC = props => {
       <div className="flex gap-1 w-full py-4">
         <div className="flex-1 relative">
           <Input
-            placeholder="Search by name or phone..."
+            placeholder="Tìm kiếm theo tên hoặc số điện thoại..."
             value={searchValue}
             onChange={e => setSearchValue(e.target.value)}
             className="pl-6"
@@ -125,9 +125,9 @@ export const LocationsTab: React.FC = props => {
       {locations.length === 0 ? (
         <div className="h-full flex flex-col items-center justify-center text-muted-foreground p-3 text-center py-12">
           <Navigation size={40} className="mb-4 opacity-20" />
-          <p className="text-sm">No locations added yet.</p>
+          <p className="text-sm">Chưa có vị trí nào được thêm.</p>
           <p className="text-xs mt-1 opacity-70">
-            Click anywhere on the map to drop a pin.
+            Nhấp vào bất kỳ đâu trên bản đồ để ghim vị trí.
           </p>
         </div>
       ) : (
@@ -202,24 +202,24 @@ export const LocationsTab: React.FC = props => {
                           }
                         >
                           <User />
-                          View details
+                          Xem chi tiết
                         </DropdownMenuItem>
                         <DropdownMenuItem>
                           <Pencil />
-                          Edit
+                          Chỉnh sửa
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => flyToLocation(loc, 16.5)}
                         >
                           <Navigation />
-                          View on map
+                          Xem trên bản đồ
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onClick={() => {
                             if (
                               confirm(
-                                "Are you sure you want to remove this location?",
+                                "Bạn có chắc chắn muốn xóa vị trí này?",
                               )
                             ) {
                               removeLocationMutation.mutate({ id: loc.id });
@@ -227,7 +227,7 @@ export const LocationsTab: React.FC = props => {
                           }}
                         >
                           <Trash />
-                          Remove
+                          Xóa
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

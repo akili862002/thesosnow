@@ -82,7 +82,7 @@ export const VictimModal: React.FC = () => {
   const createVictimMutation = api.victim.create.useMutation({
     onSuccess: () => {
       toastManager.add({
-        title: "Victim created successfully",
+        title: "Đã thêm nạn nhân",
         type: "success",
       });
       utils.victim.findMany.invalidate();
@@ -93,7 +93,7 @@ export const VictimModal: React.FC = () => {
   const updateVictimMutation = api.victim.update.useMutation({
     onSuccess: () => {
       toastManager.add({
-        title: "Victim updated successfully",
+        title: "Đã cập nhật nạn nhân",
         type: "success",
       });
       utils.victim.findMany.invalidate();
@@ -176,16 +176,16 @@ export const VictimModal: React.FC = () => {
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>{isEdit ? "Edit victim" : "Create victim"}</SheetTitle>
+          <SheetTitle>{isEdit ? "Chỉnh sửa nạn nhân" : "Thêm nạn nhân"}</SheetTitle>
           <SheetDescription>
-            {isEdit ? "Update victim details." : "Enter victim details to create."}
+            {isEdit ? "Cập nhật thông tin nạn nhân." : "Nhập thông tin nạn nhân mới."}
           </SheetDescription>
         </SheetHeader>
         <form onSubmit={form.handleSubmit(handleSubmit)}>
           <SheetPanel className="space-y-4">
             {createVictimMutation.isError && (
               <Alert>
-                <AlertTitle>Failed to create</AlertTitle>
+                <AlertTitle>Tạo mới thất bại</AlertTitle>
                 <AlertDescription>
                   {createVictimMutation.error.message}
                 </AlertDescription>
@@ -193,7 +193,7 @@ export const VictimModal: React.FC = () => {
             )}
             {updateVictimMutation.isError && (
               <Alert>
-                <AlertTitle>Failed to update</AlertTitle>
+                <AlertTitle>Cập nhật thất bại</AlertTitle>
                 <AlertDescription>
                   {updateVictimMutation.error.message}
                 </AlertDescription>
@@ -206,8 +206,8 @@ export const VictimModal: React.FC = () => {
               render={props => (
                 <TextField
                   autoFocus
-                  label="Full name"
-                  placeholder="e.g Nguyen Van A"
+                  label="Họ và tên"
+                  placeholder="VD: Nguyễn Văn A"
                   required
                   {...props}
                 />
@@ -219,8 +219,8 @@ export const VictimModal: React.FC = () => {
                 control={form.control}
                 render={props => (
                   <TextField
-                    label="Phone"
-                    placeholder="e.g 0901234567"
+                    label="Số điện thoại"
+                    placeholder="VD: 0901234567"
                     {...props}
                   />
                 )}
@@ -230,8 +230,8 @@ export const VictimModal: React.FC = () => {
                 control={form.control}
                 render={props => (
                   <TextField
-                    label="Secondary Phone"
-                    placeholder="e.g 0901234568"
+                    label="Số điện thoại phụ"
+                    placeholder="VD: 0901234568"
                     {...props}
                   />
                 )}
@@ -243,7 +243,7 @@ export const VictimModal: React.FC = () => {
               render={props => (
                 <TextField
                   label="Email"
-                  placeholder="e.g example@example.com"
+                  placeholder="VD: example@example.com"
                   {...props}
                 />
               )}
@@ -253,7 +253,7 @@ export const VictimModal: React.FC = () => {
                 name="age"
                 control={form.control}
                 render={props => (
-                  <TextField label="Age" placeholder="e.g 20" {...props} />
+                  <TextField label="Tuổi" placeholder="VD: 20" {...props} />
                 )}
               />
               <Controller
@@ -261,12 +261,13 @@ export const VictimModal: React.FC = () => {
                 control={form.control}
                 render={props => (
                   <SelectField
-                    label="Gender"
-                    placeholder="Select a gender"
-                    options={genderEnumValues.map(gender => ({
-                      label: capitalize(gender),
-                      value: gender,
-                    }))}
+                    label="Giới tính"
+                    placeholder="Chọn giới tính"
+                    options={[
+                      { label: "Nam", value: "male" },
+                      { label: "Nữ", value: "female" },
+                      { label: "Khác", value: "other" },
+                    ]}
                     {...props}
                   />
                 )}
@@ -277,13 +278,14 @@ export const VictimModal: React.FC = () => {
               control={form.control}
               render={props => (
                 <TextField label="Facebook URL" placeholder="https://facebook.com/..." {...props} />
+
               )}
             />
             <Controller
               name="addressText"
               control={form.control}
               render={props => (
-                <TextField label="Address string" placeholder="Optional" {...props} />
+                <TextField label="Địa chỉ" placeholder="Tùy chọn" {...props} />
               )}
             />
             <Controller
@@ -291,9 +293,9 @@ export const VictimModal: React.FC = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field>
-                  <Label>Note</Label>
+                  <Label>Ghi chú</Label>
                   <Textarea
-                    placeholder="Any additional notes..."
+                    placeholder="Ghi chú thêm..."
                     {...field}
                     rows={3}
                   />
@@ -305,7 +307,7 @@ export const VictimModal: React.FC = () => {
             />
 
             <Button disabled={isPending} type="submit" className="w-full">
-              {isEdit ? "Save Changes" : "Create Victim"}
+              {isEdit ? "Lưu thay đổi" : "Thêm nạn nhân"}
             </Button>
           </SheetPanel>
         </form>
