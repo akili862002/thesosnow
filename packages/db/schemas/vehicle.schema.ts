@@ -6,7 +6,6 @@ export const vehicle = pgTable("vehicle", {
   image: text("image"),
   name: text("name"),
   note: text("note"),
-  tags: text("tags").array().default([]),
   ...timestamps,
 });
 

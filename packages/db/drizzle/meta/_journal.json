@@ -8,6 +8,13 @@
       "when": 1774087789678,
       "tag": "0000_keen_jetstream",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1774089853450,
+      "tag": "0001_known_exiles",
+      "breakpoints": true
     }
   ]
 }
