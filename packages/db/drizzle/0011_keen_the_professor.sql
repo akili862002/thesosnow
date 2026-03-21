@@ -1,1 +1,0 @@
-ALTER TABLE "victim" ADD COLUMN "conversations" text[];

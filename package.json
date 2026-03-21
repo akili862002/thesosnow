@@ -14,7 +14,8 @@
     "db:migrate:dev": "bun run db:generate && bun run db:migrate",
     "db:migrate:prod": "bun run db:generate-prod && bun run db:migrate-prod",
     "db:studio": "cd packages/db && dotenv -e ../../apps/api/.env -- bunx drizzle-kit studio",
-    "db:studio:prod": "cd packages/db && dotenv -e ../../apps/api/.env.prod -- bunx drizzle-kit studio"
+    "db:studio:prod": "cd packages/db && dotenv -e ../../apps/api/.env.prod -- bunx drizzle-kit studio",
+    "db:seed:dev": "cd packages/db && dotenv -e ../../apps/api/.env -- bun run ./seed/seed.ts"
   },
   "devDependencies": {
     "dotenv-cli": "^11.0.0",

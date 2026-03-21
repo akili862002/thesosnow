@@ -22,7 +22,6 @@ import { GenderEnumValues } from "@repo/api/share";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { TextField } from "@/components/form/text-field";
 import { SelectField } from "@/components/form/select-field";
-import { capitalize } from "@/lib/text";
 import { toastManager } from "@/components/ui/toast";
 import {
   Toggle,
@@ -194,7 +193,11 @@ export const CreateLocationModal: React.FC = () => {
                 name="note"
                 control={form.control}
                 render={props => (
-                  <TextField label="Ghi chú" placeholder="Tùy chọn" {...props} />
+                  <TextField
+                    label="Ghi chú"
+                    placeholder="Tùy chọn"
+                    {...props}
+                  />
                 )}
               />
 
@@ -223,7 +226,7 @@ export const CreateLocationModal: React.FC = () => {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium text-muted-foreground">
-                        Nạn nhân #{index + 1}
+                        #{index + 1}
                       </span>
                       {fields.length > 1 && (
                         <Button
@@ -321,7 +324,7 @@ export const CreateLocationModal: React.FC = () => {
                 {args.lat.toFixed(6)}, {args.lng.toFixed(6)}
               </p>
               <Button disabled={createLocationMutation.isPending} type="submit">
-                Thêm nạn nhân
+                Lưu vị trí
               </Button>
             </SheetPanel>
           </form>

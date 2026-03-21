@@ -1,1 +1,0 @@
-ALTER TABLE "location" ALTER COLUMN "created_at" SET DEFAULT now();
