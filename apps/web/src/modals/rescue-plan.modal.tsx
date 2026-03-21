@@ -490,6 +490,7 @@ export const RescuePlanModal: React.FC = () => {
                 loading={rescuersQuery.isLoading}
                 emptyText="Không có cứu hộ viên nào được phân công"
                 disabled={isReadOnly || isRescuerLocked}
+                sortSelected
                 selectedBg="bg-green-50"
                 checkColor="bg-green-600 border-green-600"
                 renderItem={rescuer => (

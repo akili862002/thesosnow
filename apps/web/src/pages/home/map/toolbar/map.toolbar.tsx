@@ -35,9 +35,9 @@ export const MapToolbar: React.FC = () => {
           <div>
             <div className="font-medium">Chế độ vẽ hình</div>
             <div className="text-xs">
-              Nhấp vào bản đồ để thêm từng điểm của hình.
+              Nhấn giữ và kéo để vẽ hình tự do.
               <br />
-              Để kết thúc, nhấp vào điểm bắt đầu để đóng vùng.
+              Thả chuột để lưu vùng.
             </div>
             <div className="text-xs mt-1">
               <Kbd>Esc</Kbd> để hủy vẽ bất kỳ lúc nào.
@@ -57,9 +57,9 @@ export const MapToolbar: React.FC = () => {
           <div>
             <div className="font-medium">Chế độ chọn vùng</div>
             <div className="text-xs">
-              Nhấp vào bản đồ để vẽ vùng xung quanh nạn nhân.
+              Nhấn giữ và kéo để khoanh vùng nạn nhân.
               <br />
-              Nhấp điểm bắt đầu để hoàn thành và mở form tạo kế hoạch.
+              Thả chuột để mở form tạo kế hoạch.
             </div>
             <div className="text-xs mt-1">
               <Kbd>Esc</Kbd> để hủy bất kỳ lúc nào.

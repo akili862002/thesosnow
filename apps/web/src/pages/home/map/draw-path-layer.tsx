@@ -10,20 +10,19 @@ import type {
   Map as MaplibreMap,
   MapMouseEvent,
   LineLayerSpecification,
+  FillLayerSpecification,
 } from "maplibre-gl";
 
-const dashLinePaint: LineLayerSpecification["paint"] = {
+const linePaint: LineLayerSpecification["paint"] = {
   "line-color": "#ef4444",
   "line-width": 2,
   "line-opacity": 0.8,
   "line-dasharray": [4, 4],
 };
 
-const previewLinePaint: LineLayerSpecification["paint"] = {
-  "line-color": "#ef4444",
-  "line-width": 2,
-  "line-opacity": 0.5,
-  "line-dasharray": [4, 4],
+const fillPaint: FillLayerSpecification["paint"] = {
+  "fill-color": "#ef4444",
+  "fill-opacity": 0.1,
 };
 
 class DrawControl implements IControl {
@@ -34,17 +33,17 @@ class DrawControl implements IControl {
 }
 
 export function DrawPathLayer() {
-  const {
-    mode,
-    drawingPoints,
-    addDrawingPoint,
-    cancelDrawing,
-    setSelectedMarker,
-  } = useToolbarContext();
+  const { mode, cancelDrawing, setSelectedMarker } = useToolbarContext();
+  const [points, setPoints] = useState<LatLng[]>([]);
   const [mousePosition, setMousePosition] = useState<LatLng | null>(null);
   const mapRef = useRef<MaplibreMap | null>(null);
+  const isDrawingRef = useRef(false);
+  const lastPixelRef = useRef<{ x: number; y: number } | null>(null);
+  // Keep a ref in sync with points so mouseup handler always sees latest data
+  const pointsRef = useRef<LatLng[]>([]);
 
-  const stateRef = useRef({ mode, drawingPoints, addDrawingPoint, closeAndSavePath: () => {} });
+  const stateRef = useRef({ mode, cancelDrawing });
+  stateRef.current = { mode, cancelDrawing };
 
   const createMakerMutation = api.marker.create.useMutation({
     onSuccess: created => {
@@ -64,6 +63,16 @@ export function DrawPathLayer() {
   });
 
   useEffect(() => {
+    if (mode !== "draw-path") {
+      setPoints([]);
+      pointsRef.current = [];
+      setMousePosition(null);
+      isDrawingRef.current = false;
+      lastPixelRef.current = null;
+    }
+  }, [mode]);
+
+  useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") cancelDrawing();
     };
@@ -71,52 +80,71 @@ export function DrawPathLayer() {
     return () => window.removeEventListener("keydown", handleEscape);
   }, []);
 
-  const closeAndSavePath = useCallback(() => {
-    if (drawingPoints.length < 3) return;
-    const points = [...drawingPoints, drawingPoints[0]];
+  const createMakerMutationRef = useRef(createMakerMutation);
+  createMakerMutationRef.current = createMakerMutation;
 
-    createMakerMutation.mutate({
-      lat: points[0].lat,
-      lng: points[0].lng,
+  const handleMouseDown = useCallback((e: MapMouseEvent) => {
+    const { mode } = stateRef.current;
+    const m = mapRef.current;
+    if (mode !== "draw-path" || !m) return;
+
+    const pt: LatLng = { lat: e.lngLat.lat, lng: e.lngLat.lng };
+    pointsRef.current = [pt];
+    setPoints([pt]);
+    isDrawingRef.current = true;
+    lastPixelRef.current = m.project([e.lngLat.lng, e.lngLat.lat]);
+  }, []);
+
+  const handleMouseMove = useCallback((e: MapMouseEvent) => {
+    const { mode } = stateRef.current;
+    const m = mapRef.current;
+    if (mode !== "draw-path" || !m) return;
+
+    setMousePosition({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+
+    if (!isDrawingRef.current) return;
+
+    const pixel = m.project([e.lngLat.lng, e.lngLat.lat]);
+    const last = lastPixelRef.current;
+    if (last) {
+      const dist = Math.sqrt(
+        (pixel.x - last.x) ** 2 + (pixel.y - last.y) ** 2,
+      );
+      if (dist > 8) {
+        const pt: LatLng = { lat: e.lngLat.lat, lng: e.lngLat.lng };
+        pointsRef.current = [...pointsRef.current, pt];
+        setPoints(pointsRef.current);
+        lastPixelRef.current = pixel;
+      }
+    }
+  }, []);
+
+  const handleMouseUp = useCallback(() => {
+    if (!isDrawingRef.current) return;
+    isDrawingRef.current = false;
+    lastPixelRef.current = null;
+
+    const pts = pointsRef.current;
+    if (pts.length < 3) {
+      pointsRef.current = [];
+      setPoints([]);
+      return;
+    }
+
+    const closed = [...pts, pts[0]];
+    createMakerMutationRef.current.mutate({
+      lat: closed[0].lat,
+      lng: closed[0].lng,
       type: "area",
-      paths: points.map(p => [p.lat, p.lng]),
+      paths: closed.map(p => [p.lat, p.lng]),
       color: COLORS[0],
       fillOpacity: 0.1,
       isClosedPath: true,
     });
 
-    cancelDrawing();
-  }, [drawingPoints, cancelDrawing, createMakerMutation]);
-
-  stateRef.current = { mode, drawingPoints, addDrawingPoint, closeAndSavePath };
-
-  const handleClick = useCallback((e: MapMouseEvent) => {
-    const { mode, drawingPoints, addDrawingPoint, closeAndSavePath } =
-      stateRef.current;
-    const m = mapRef.current;
-    if (mode !== "draw-path" || !m) return;
-
-    if (drawingPoints.length >= 3) {
-      const startPoint = drawingPoints[0];
-      const clickedPixel = m.project([e.lngLat.lng, e.lngLat.lat]);
-      const startPixel = m.project([startPoint.lng, startPoint.lat]);
-      const distance = Math.sqrt(
-        Math.pow(clickedPixel.x - startPixel.x, 2) +
-          Math.pow(clickedPixel.y - startPixel.y, 2),
-      );
-      if (distance < 15) {
-        closeAndSavePath();
-        return;
-      }
-    }
-
-    addDrawingPoint({ lat: e.lngLat.lat, lng: e.lngLat.lng });
-  }, []);
-
-  const handleMouseMove = useCallback((e: MapMouseEvent) => {
-    if (stateRef.current.mode === "draw-path") {
-      setMousePosition({ lat: e.lngLat.lat, lng: e.lngLat.lng });
-    }
+    stateRef.current.cancelDrawing();
+    pointsRef.current = [];
+    setPoints([]);
   }, []);
 
   const handleMouseOut = useCallback(() => {
@@ -128,14 +156,16 @@ export function DrawPathLayer() {
     ({ map }) => {
       const m = map.getMap();
       mapRef.current = m;
-      m.on("click", handleClick);
+      m.on("mousedown", handleMouseDown);
       m.on("mousemove", handleMouseMove);
+      m.on("mouseup", handleMouseUp);
       m.on("mouseout", handleMouseOut);
     },
     ({ map }) => {
       const m = map.getMap();
-      m.off("click", handleClick);
+      m.off("mousedown", handleMouseDown);
       m.off("mousemove", handleMouseMove);
+      m.off("mouseup", handleMouseUp);
       m.off("mouseout", handleMouseOut);
       mapRef.current = null;
     },
@@ -154,57 +184,43 @@ export function DrawPathLayer() {
     };
   }, [mode]);
 
-  if (mode !== "draw-path" || drawingPoints.length === 0) return null;
+  if (mode !== "draw-path") return null;
 
-  const lineCoords = drawingPoints.map(p => [p.lng, p.lat]);
-
-  const previewLineCoords =
-    mousePosition ?
-      [
-        [
-          drawingPoints[drawingPoints.length - 1].lng,
-          drawingPoints[drawingPoints.length - 1].lat,
-        ],
-        [mousePosition.lng, mousePosition.lat],
-      ]
-    : null;
+  const lineCoords = points.map(p => [p.lng, p.lat]);
+  const closedCoords =
+    points.length >= 3 ? [...lineCoords, lineCoords[0]] : null;
 
   return (
     <>
-      <Source
-        id="drawing-line"
-        type="geojson"
-        data={{
-          type: "Feature",
-          geometry: { type: "LineString", coordinates: lineCoords },
-          properties: {},
-        }}
-      >
-        <Layer id="drawing-line-layer" type="line" paint={dashLinePaint} />
-      </Source>
-
-      {previewLineCoords && (
+      {closedCoords && (
         <Source
-          id="drawing-preview-line"
+          id="drawing-fill"
           type="geojson"
           data={{
             type: "Feature",
-            geometry: {
-              type: "LineString",
-              coordinates: previewLineCoords,
-            },
+            geometry: { type: "Polygon", coordinates: [closedCoords] },
             properties: {},
           }}
         >
-          <Layer
-            id="drawing-preview-line-layer"
-            type="line"
-            paint={previewLinePaint}
-          />
+          <Layer id="drawing-fill-layer" type="fill" paint={fillPaint} />
         </Source>
       )}
 
-      {mousePosition && (
+      {lineCoords.length >= 2 && (
+        <Source
+          id="drawing-line"
+          type="geojson"
+          data={{
+            type: "Feature",
+            geometry: { type: "LineString", coordinates: lineCoords },
+            properties: {},
+          }}
+        >
+          <Layer id="drawing-line-layer" type="line" paint={linePaint} />
+        </Source>
+      )}
+
+      {mousePosition && !isDrawingRef.current && (
         <Marker
           longitude={mousePosition.lng}
           latitude={mousePosition.lat}
@@ -221,38 +237,6 @@ export function DrawPathLayer() {
           />
         </Marker>
       )}
-
-      {drawingPoints.map((point, index) => {
-        const isFirst = index === 0;
-        const canClose = isFirst && drawingPoints.length >= 3;
-        return (
-          <Marker
-            key={index}
-            longitude={point.lng}
-            latitude={point.lat}
-            anchor="center"
-          >
-            <div
-              className="rounded-full"
-              style={{
-                width: canClose ? 20 : 12,
-                height: canClose ? 20 : 12,
-                backgroundColor: isFirst ? "#22c55e" : "#fff",
-                border: `${canClose ? 3 : 2}px solid ${
-                  canClose || isFirst ? "#22c55e" : "#ef4444"
-                }`,
-                cursor: canClose ? "pointer" : "crosshair",
-              }}
-              onClick={e => {
-                if (canClose) {
-                  e.stopPropagation();
-                  closeAndSavePath();
-                }
-              }}
-            />
-          </Marker>
-        );
-      })}
     </>
   );
 }
