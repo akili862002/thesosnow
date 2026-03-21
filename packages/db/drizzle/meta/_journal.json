@@ -120,6 +120,13 @@
       "when": 1742515200000,
       "tag": "0016_rescuer_new_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1774081958997,
+      "tag": "0017_chemical_spitfire",
+      "breakpoints": true
     }
   ]
 }

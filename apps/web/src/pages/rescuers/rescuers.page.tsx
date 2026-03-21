@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { DashboardLayout } from "../dashboard.layout";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toastManager } from "@/components/ui/toast";
 import { RescuerAvatar } from "@/components/rescuer-avatar";
+import { useSocket } from "@/context/socket.context";
 
 const statusColors: Record<string, string> = {
   available: "bg-green-100 text-green-800",
@@ -56,6 +57,16 @@ export default function RescuersPage() {
   const [search, setSearch] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const utils = api.useUtils();
+  const { socket } = useSocket();
+
+  useEffect(() => {
+    if (!socket) return;
+    const handler = () => {
+      utils.rescuer.findMany.invalidate();
+    };
+    socket.on("rescuer:modified", handler);
+    return () => { socket.off("rescuer:modified", handler); };
+  }, [socket, utils]);
 
   const rescuersQuery = api.rescuer.findMany.useQuery(
     { search: search || undefined },

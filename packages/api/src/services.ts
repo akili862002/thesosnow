@@ -16,7 +16,7 @@ const locationService = new LocationService(db, wsServer);
 const markerService = new MarkerService(db, wsServer);
 const vehicleService = new VehicleService(db, wsServer);
 const rescuerService = new RescuerService(db, wsServer);
-const rescuePlanService = new RescuePlanService(db);
+const rescuePlanService = new RescuePlanService(db, wsServer);
 const conversationService = new ConversationService(elevenLabsClient);
 const webhookService = new WebhookService(
   db,
