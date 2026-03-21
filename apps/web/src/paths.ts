@@ -3,6 +3,7 @@ export const paths = {
   victims: () => "/victims",
   vehicles: () => "/vehicles",
   rescuers: () => "/rescuers",
+  rescuePlans: () => "/rescue-plans",
   conversations: () => "/conversations",
   call: () => "/call",
   chat: () => "/chat",

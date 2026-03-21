@@ -8,6 +8,7 @@ import { markerController } from "./modules/marker/marker.controller";
 import { conversationController } from "./modules/conversation/conversation.controller";
 import { vehicleController } from "./modules/vehicle/vehicle.controller";
 import { rescuerController } from "./modules/rescuer/rescuer.controller";
+import { rescuePlanController } from "./modules/rescue-plan/rescue-plan.controller";
 
 export { webhookRouter } from "./modules/webhook/webhook.router";
 
@@ -18,6 +19,7 @@ export const appRouter = t.router({
   conversation: conversationController,
   vehicle: vehicleController,
   rescuer: rescuerController,
+  rescuePlan: rescuePlanController,
   /// ADD_NEW_MODULES_HERE
 });
 

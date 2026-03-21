@@ -7,6 +7,7 @@ import { ConversationService } from "./modules/conversation/conversation.service
 import { elevenLabsClient } from "./libs/elevenlabs";
 import { VehicleService } from "./modules/vehicle/vehicle.service";
 import { RescuerService } from "./modules/rescuer/rescuer.service";
+import { RescuePlanService } from "./modules/rescue-plan/rescue-plan.service";
 import { WebhookService } from "./modules/webhook/webhook.service";
 import { mapClient } from "./libs/map";
 
@@ -15,6 +16,7 @@ const locationService = new LocationService(db, wsServer);
 const markerService = new MarkerService(db, wsServer);
 const vehicleService = new VehicleService(db, wsServer);
 const rescuerService = new RescuerService(db, wsServer);
+const rescuePlanService = new RescuePlanService(db);
 const conversationService = new ConversationService(elevenLabsClient);
 const webhookService = new WebhookService(
   db,
@@ -29,6 +31,7 @@ const services = {
   marker: markerService,
   vehicle: vehicleService,
   rescuer: rescuerService,
+  rescuePlan: rescuePlanService,
   conversation: conversationService,
   webhook: webhookService,
 };
