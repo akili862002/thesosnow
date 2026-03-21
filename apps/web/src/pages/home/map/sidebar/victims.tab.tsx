@@ -1,0 +1,221 @@
+import { api, RouterInputs } from "@/trpc/react";
+import {
+  Navigation,
+  Ellipsis,
+  Phone,
+  Pencil,
+  Trash,
+  User,
+  ArrowDownUp,
+  Search,
+  Loader2,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/menu";
+import { prettyDate } from "@/lib/dayjs";
+import { useMapContext } from "../map.context";
+import { cn } from "@/lib/utils";
+import { LocationDetailModal } from "@/modals/location-details.modal";
+import { useSocket } from "@/context/socket.context";
+import { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
+import { useDebounce } from "use-debounce";
+
+type Sort = RouterInputs["location"]["findMany"]["sort"];
+
+const sortOptions: {
+  id: Sort;
+  label: string;
+}[] = [
+  {
+    id: "newest",
+    label: "Newest",
+  },
+  {
+    id: "oldest",
+    label: "Oldest",
+  },
+  {
+    id: "priority-desc",
+    label: "Highest priority first",
+  },
+  {
+    id: "priority-asc",
+    label: "Lowest priority first",
+  },
+  {
+    id: "a-z",
+    label: "A-Z",
+  },
+  {
+    id: "z-a",
+    label: "Z-A",
+  },
+];
+
+export const VictimTab: React.FC = props => {
+  const { socket } = useSocket();
+  const { flyToLocation } = useMapContext();
+  const removeLocationMutation = api.location.delete.useMutation();
+  const [searchValue, setSearchValue] = useState("");
+  const [debouncedSearchValue] = useDebounce(searchValue, 100);
+  const [sortValue, setSortValue] = useState<Sort>("newest");
+
+  const locationQuery = api.location.findMany.useQuery(
+    {
+      search: debouncedSearchValue || undefined,
+      sort: sortValue || undefined,
+    },
+    { placeholderData: prev => prev || [] },
+  );
+  const locations = locationQuery.data || [];
+
+  useEffect(() => {
+    if (!socket) return;
+    socket.on("location:modified", () => {
+      locationQuery.refetch();
+    });
+  }, [socket]);
+
+  return (
+    <div className="flex-1 overflow-y-auto px-4 space-y-1">
+      <div className="flex gap-1 w-full py-4">
+        <div className="flex-1 relative">
+          <Input
+            placeholder="Search by name or phone..."
+            value={searchValue}
+            onChange={e => setSearchValue(e.target.value)}
+            className="pl-6"
+          />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          {locationQuery.isFetching && (
+            <Loader2 className="absolute z-10 right-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground animate-spin" />
+          )}
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="outline" />}>
+            <ArrowDownUp />
+            {sortValue !== "newest" && (
+              <div className="absolute rounded-full bg-primary top-0 right-0 size-3 translate-x-1/3 -translate-y-1/3" />
+            )}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {sortOptions.map(option => (
+              <DropdownMenuCheckboxItem
+                key={option.id}
+                checked={sortValue === option.id}
+                onCheckedChange={() => setSortValue(option.id)}
+              >
+                {option.label}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      {locations.length === 0 ? (
+        <div className="h-full flex flex-col items-center justify-center text-muted-foreground p-3 text-center py-12">
+          <Navigation size={40} className="mb-4 opacity-20" />
+          <p className="text-sm">No locations added yet.</p>
+          <p className="text-xs mt-1 opacity-70">
+            Click anywhere on the map to drop a pin.
+          </p>
+        </div>
+      ) : (
+        <AnimatePresence initial={false}>
+          {locations.map(loc => {
+            return (
+              <motion.div
+                key={loc.id}
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.15, ease: "easeOut" }}
+              >
+                <div className="p-2 relative rounded-md border hover:border-neutral-300 bg-white cursor-pointer flex gap-2 items-start">
+                  <div
+                    className={cn("shrink-0 w-1 h-5 rounded-full", {
+                      "bg-red-500": loc.emergencyLevel === "critical",
+                      "bg-yellow-500": loc.emergencyLevel === "high",
+                      "bg-blue-500": loc.emergencyLevel === "medium",
+                    })}
+                  ></div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-slate-800 truncate text-sm">
+                      {loc.victims[0]?.fullname}
+                    </h3>
+                    {loc.victims[0]?.phone && (
+                      <p className="text-xs text-muted-foreground mt-1 flex gap-1 items-center">
+                        <Phone className="size-3" />
+                        {loc.victims[0]?.phone}
+                      </p>
+                    )}
+                    {loc.note && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {loc.note}
+                      </p>
+                    )}
+                    <div className="text-xs text-foreground mt-1">
+                      {prettyDate(loc.createdAt)}
+                    </div>
+                  </div>
+                  <div className="gap-0.5 shrink-0">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={<Button variant="ghost" size="icon-sm" />}
+                      >
+                        <Ellipsis />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem
+                          onClick={() =>
+                            LocationDetailModal.open({ locationId: loc.id })
+                          }
+                        >
+                          <User />
+                          View details
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Pencil />
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => flyToLocation(loc, 16.5)}
+                        >
+                          <Navigation />
+                          View on map
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => {
+                            if (
+                              confirm(
+                                "Are you sure you want to remove this location?",
+                              )
+                            ) {
+                              removeLocationMutation.mutate({ id: loc.id });
+                            }
+                          }}
+                        >
+                          <Trash />
+                          Remove
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+      )}
+      <div className="h-8"></div>
+    </div>
+  );
+};

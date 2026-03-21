@@ -1,0 +1,476 @@
+{
+  "type": "post_call_transcription",
+  "event_timestamp": 1772768992,
+  "data": {
+    "agent_id": "agent_9801kjyh40z8edzrf714vfj23haq",
+    "agent_name": "SOSNOW",
+    "status": "done",
+    "user_id": "user_4001kjp5r6m3ee0vx9z5azgkkfzx",
+    "branch_id": "agtbrch_2901kjyh41z7fafr74kex6fdkqb1",
+    "version_id": "agtvrsn_2001kk0kjbq4exwadt0g78qy7crm",
+    "metadata": {
+      "start_time_unix_secs": 1772768984,
+      "accepted_time_unix_secs": 1772768985,
+      "call_duration_secs": 3,
+      "cost": 32,
+      "deletion_settings": {
+        "deletion_time_unix_secs": null,
+        "deleted_logs_at_time_unix_secs": null,
+        "deleted_audio_at_time_unix_secs": null,
+        "deleted_transcript_at_time_unix_secs": null,
+        "delete_transcript_and_pii": false,
+        "delete_audio": false
+      },
+      "feedback": {
+        "type": null,
+        "overall_score": null,
+        "likes": 0,
+        "dislikes": 0,
+        "rating": null,
+        "comment": null
+      },
+      "authorization_method": "authorization_header",
+      "charging": {
+        "dev_discount": true,
+        "is_burst": false,
+        "tier": "free",
+        "llm_usage": {
+          "irreversible_generation": {
+            "model_usage": {
+              "gemini-2.5-flash": {
+                "input": {
+                  "tokens": 1203,
+                  "price": 0.00018045
+                },
+                "input_cache_read": {
+                  "tokens": 0,
+                  "price": 0
+                },
+                "input_cache_write": {
+                  "tokens": 0,
+                  "price": 0
+                },
+                "output_total": {
+                  "tokens": 34,
+                  "price": 0.000020399999999999998
+                }
+              }
+            }
+          },
+          "initiated_generation": {
+            "model_usage": {
+              "gemini-2.5-flash": {
+                "input": {
+                  "tokens": 1203,
+                  "price": 0.00018045
+                },
+                "input_cache_read": {
+                  "tokens": 0,
+                  "price": 0
+                },
+                "input_cache_write": {
+                  "tokens": 0,
+                  "price": 0
+                },
+                "output_total": {
+                  "tokens": 34,
+                  "price": 0.000020399999999999998
+                }
+              }
+            }
+          }
+        },
+        "llm_price": 0.00020085,
+        "llm_charge": 2,
+        "call_charge": 30,
+        "free_minutes_consumed": 0,
+        "free_llm_dollars_consumed": 0
+      },
+      "phone_call": null,
+      "batch_call": null,
+      "termination_reason": "Client disconnected: 1000",
+      "error": null,
+      "warnings": [],
+      "main_language": "vi",
+      "rag_usage": null,
+      "text_only": true,
+      "features_usage": {
+        "language_detection": {
+          "enabled": false,
+          "used": false
+        },
+        "transfer_to_agent": {
+          "enabled": false,
+          "used": false
+        },
+        "transfer_to_number": {
+          "enabled": false,
+          "used": false
+        },
+        "multivoice": {
+          "enabled": false,
+          "used": false
+        },
+        "dtmf_tones": {
+          "enabled": false,
+          "used": false
+        },
+        "external_mcp_servers": {
+          "enabled": false,
+          "used": false
+        },
+        "pii_zrm_workspace": false,
+        "pii_zrm_agent": false,
+        "tool_dynamic_variable_updates": {
+          "enabled": false,
+          "used": false
+        },
+        "is_livekit": false,
+        "voicemail_detection": {
+          "enabled": false,
+          "used": false
+        },
+        "workflow": {
+          "enabled": false,
+          "tool_node": {
+            "enabled": false,
+            "used": false
+          },
+          "standalone_agent_node": {
+            "enabled": false,
+            "used": false
+          },
+          "phone_number_node": {
+            "enabled": false,
+            "used": false
+          },
+          "end_node": {
+            "enabled": false,
+            "used": false
+          }
+        },
+        "agent_testing": {
+          "enabled": false,
+          "tests_ran_after_last_modification": false,
+          "tests_ran_in_last_7_days": false
+        },
+        "versioning": {
+          "enabled": true,
+          "used": false
+        }
+      },
+      "eleven_assistant": {
+        "is_eleven_assistant": false
+      },
+      "initiator_id": "user_4001kjp5r6m3ee0vx9z5azgkkfzx",
+      "conversation_initiation_source": "react_sdk",
+      "conversation_initiation_source_version": "0.14.0-beta.0",
+      "timezone": "Asia/Saigon",
+      "async_metadata": null,
+      "whatsapp": null,
+      "agent_created_from": "ui",
+      "agent_last_updated_from": "ui"
+    },
+    "analysis": {
+      "evaluation_criteria_results": {},
+      "data_collection_results": {
+        "name": {
+          "data_collection_id": "name",
+          "value": null,
+          "json_schema": {
+            "type": "string",
+            "description": "Tên của người đang gọi",
+            "enum": null,
+            "is_system_provided": false,
+            "dynamic_variable": "",
+            "constant_value": ""
+          },
+          "rationale": "The agent asks for the caller's name in the first turn: \"Cho em hỏi tên của anh chị là gì\". However, the user only responds with \"hi\" and \"Dạ, chào anh/chị. Anh/chị cho em xin tên và địa chỉ cụ thể mình đang ở đâu để em báo đội cứu hộ ạ?\", so the name of the caller is not mentioned in the conversation. Therefore, I cannot extract the name of the caller."
+        },
+        "full_address": {
+          "data_collection_id": "full_address",
+          "value": null,
+          "json_schema": {
+            "type": "string",
+            "description": "Phải lấy đủ: Số nhà - Thôn - Xã - Huyện - Thành phố",
+            "enum": null,
+            "is_system_provided": false,
+            "dynamic_variable": "",
+            "constant_value": ""
+          },
+          "rationale": "Tôi không thể tr〃ch xuất thông tin địa chỉ (Số nhà - Thôn - Xã - Huyện - Thành phố) vì người dùng chưa cung cấp thông tin này trong cuộc trò chuyện."
+        },
+        "emergency_level": {
+          "data_collection_id": "emergency_level",
+          "value": null,
+          "json_schema": {
+            "type": "string",
+            "description": "Tự phân loại: Cực kỳ nguy cấp (nước mái nhà) / Cao / Trung bình.",
+            "enum": [
+              "Cực kỳ nguy cấp",
+              "Cao",
+              "Trung bình"
+            ],
+            "is_system_provided": false,
+            "dynamic_variable": "",
+            "constant_value": ""
+          },
+          "rationale": "Không thể trích xuất dữ liệu vì không có thông tin nào trong đoạn hội thoại chỉ ra mức độ nguy cấp (Cực kỳ nguy cấp, Cao, Trung bình)."
+        },
+        "needs_medical": {
+          "data_collection_id": "needs_medical",
+          "value": null,
+          "json_schema": {
+            "type": "string",
+            "description": "Có người bị thương không (Boolean)\nLuôn trả về YES/NO",
+            "enum": null,
+            "is_system_provided": false,
+            "dynamic_variable": "",
+            "constant_value": ""
+          },
+          "rationale": "Tôi không thể xác định có người bị thương hay không từ đoạn hội thoại này. Đoạn hội thoại chỉ đề cập đến việc hỏi tên và địa chỉ để báo đội cứu hộ."
+        },
+        "gender": {
+          "data_collection_id": "gender",
+          "value": null,
+          "json_schema": {
+            "type": "string",
+            "description": "giới tính người gọi",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "is_system_provided": false,
+            "dynamic_variable": "",
+            "constant_value": ""
+          },
+          "rationale": "The agent asks \"Cho em hỏi tên của anh chị là gì\", which translates to \"What is your name, sir/madam?\". The agent also uses \"anh/chị\" which is a gender-neutral way of addressing someone in Vietnamese. Therefore, the gender of the caller is not explicitly mentioned or identifiable in the conversation."
+        }
+      },
+      "evaluation_criteria_results_list": [],
+      "data_collection_results_list": [
+        {
+          "data_collection_id": "name",
+          "value": null,
+          "json_schema": {
+            "type": "string",
+            "description": "Tên của người đang gọi",
+            "enum": null,
+            "is_system_provided": false,
+            "dynamic_variable": "",
+            "constant_value": ""
+          },
+          "rationale": "The agent asks for the caller's name in the first turn: \"Cho em hỏi tên của anh chị là gì\". However, the user only responds with \"hi\" and \"Dạ, chào anh/chị. Anh/chị cho em xin tên và địa chỉ cụ thể mình đang ở đâu để em báo đội cứu hộ ạ?\", so the name of the caller is not mentioned in the conversation. Therefore, I cannot extract the name of the caller."
+        },
+        {
+          "data_collection_id": "full_address",
+          "value": null,
+          "json_schema": {
+            "type": "string",
+            "description": "Phải lấy đủ: Số nhà - Thôn - Xã - Huyện - Thành phố",
+            "enum": null,
+            "is_system_provided": false,
+            "dynamic_variable": "",
+            "constant_value": ""
+          },
+          "rationale": "Tôi không thể tr〃ch xuất thông tin địa chỉ (Số nhà - Thôn - Xã - Huyện - Thành phố) vì người dùng chưa cung cấp thông tin này trong cuộc trò chuyện."
+        },
+        {
+          "data_collection_id": "emergency_level",
+          "value": null,
+          "json_schema": {
+            "type": "string",
+            "description": "Tự phân loại: Cực kỳ nguy cấp (nước mái nhà) / Cao / Trung bình.",
+            "enum": [
+              "Cực kỳ nguy cấp",
+              "Cao",
+              "Trung bình"
+            ],
+            "is_system_provided": false,
+            "dynamic_variable": "",
+            "constant_value": ""
+          },
+          "rationale": "Không thể trích xuất dữ liệu vì không có thông tin nào trong đoạn hội thoại chỉ ra mức độ nguy cấp (Cực kỳ nguy cấp, Cao, Trung bình)."
+        },
+        {
+          "data_collection_id": "needs_medical",
+          "value": null,
+          "json_schema": {
+            "type": "string",
+            "description": "Có người bị thương không (Boolean)\nLuôn trả về YES/NO",
+            "enum": null,
+            "is_system_provided": false,
+            "dynamic_variable": "",
+            "constant_value": ""
+          },
+          "rationale": "Tôi không thể xác định có người bị thương hay không từ đoạn hội thoại này. Đoạn hội thoại chỉ đề cập đến việc hỏi tên và địa chỉ để báo đội cứu hộ."
+        },
+        {
+          "data_collection_id": "gender",
+          "value": null,
+          "json_schema": {
+            "type": "string",
+            "description": "giới tính người gọi",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "is_system_provided": false,
+            "dynamic_variable": "",
+            "constant_value": ""
+          },
+          "rationale": "The agent asks \"Cho em hỏi tên của anh chị là gì\", which translates to \"What is your name, sir/madam?\". The agent also uses \"anh/chị\" which is a gender-neutral way of addressing someone in Vietnamese. Therefore, the gender of the caller is not explicitly mentioned or identifiable in the conversation."
+        }
+      ],
+      "call_successful": "success",
+      "transcript_summary": "The AI agent, acting as an emergency operator, greeted the user and requested their name and location to dispatch a rescue team. The user simply responded with \"hi.\" The agent reiterated the request for the user's name and location.\n",
+      "call_summary_title": "Emergency assistance request"
+    },
+    "conversation_initiation_client_data": {
+      "conversation_config_override": {
+        "turn": null,
+        "tts": {
+          "voice_id": null,
+          "stability": null,
+          "speed": null,
+          "similarity_boost": null
+        },
+        "conversation": {
+          "text_only": true
+        },
+        "agent": {
+          "first_message": null,
+          "language": "vi",
+          "prompt": null
+        }
+      },
+      "custom_llm_extra_body": {},
+      "user_id": "user_4001kjp5r6m3ee0vx9z5azgkkfzx",
+      "source_info": {
+        "source": "react_sdk",
+        "version": "0.14.0-beta.0"
+      },
+      "dynamic_variables": {
+        "system__agent_id": "agent_9801kjyh40z8edzrf714vfj23haq",
+        "system__agent_turns": 2,
+        "system__current_agent_turns": 2,
+        "system__current_subagent_turns": 2,
+        "system__current_agent_id": "agent_9801kjyh40z8edzrf714vfj23haq",
+        "system__conversation_id": "conv_6601kk0m7ztye2tatk4q5w6gnxjt",
+        "system__call_duration_secs": 2,
+        "system__time_utc": "2026-03-06T03:49:47.815501+00:00",
+        "system__time": "Friday, 10:49 06 March 2026",
+        "system__timezone": "Asia/Saigon",
+        "system__caller_id": null,
+        "system__called_number": null,
+        "system__call_sid": null
+      }
+    },
+    "hiding_reason": null,
+    "conversation_id": "conv_6601kk0m7ztye2tatk4q5w6gnxjt",
+    "has_audio": true,
+    "has_user_audio": true,
+    "has_response_audio": true,
+    "transcript": [
+      {
+        "role": "agent",
+        "agent_metadata": {
+          "agent_id": "agent_9801kjyh40z8edzrf714vfj23haq",
+          "branch_id": "agtbrch_2901kjyh41z7fafr74kex6fdkqb1",
+          "workflow_node_id": null,
+          "version_id": "agtvrsn_2001kk0kjbq4exwadt0g78qy7crm"
+        },
+        "message": "[fast]Tổng đài cứu hộ khẩn cấp xin nghe ạ!. Cho em hỏi tên của anh chị là gì và đang ở địa chỉ cụ thể nào ạ [clears throat]",
+        "multivoice_message": null,
+        "tool_calls": [],
+        "tool_results": [],
+        "feedback": null,
+        "llm_override": null,
+        "time_in_call_secs": 0,
+        "conversation_turn_metrics": null,
+        "rag_retrieval_info": null,
+        "llm_usage": null,
+        "interrupted": false,
+        "original_message": null,
+        "source_medium": null,
+        "file_input": null
+      },
+      {
+        "role": "user",
+        "agent_metadata": null,
+        "message": "hi",
+        "multivoice_message": null,
+        "tool_calls": [],
+        "tool_results": [],
+        "feedback": null,
+        "llm_override": null,
+        "time_in_call_secs": 0,
+        "conversation_turn_metrics": null,
+        "rag_retrieval_info": null,
+        "llm_usage": null,
+        "interrupted": false,
+        "original_message": null,
+        "source_medium": "text",
+        "file_input": null
+      },
+      {
+        "role": "agent",
+        "agent_metadata": {
+          "agent_id": "agent_9801kjyh40z8edzrf714vfj23haq",
+          "branch_id": "agtbrch_2901kjyh41z7fafr74kex6fdkqb1",
+          "workflow_node_id": null,
+          "version_id": "agtvrsn_2001kk0kjbq4exwadt0g78qy7crm"
+        },
+        "message": "Dạ, chào anh/chị. Anh/chị cho em xin tên và địa chỉ cụ thể mình đang ở đâu để em báo đội cứu hộ ạ?",
+        "multivoice_message": null,
+        "tool_calls": [],
+        "tool_results": [],
+        "feedback": null,
+        "llm_override": null,
+        "time_in_call_secs": 0,
+        "conversation_turn_metrics": {
+          "metrics": {
+            "convai_llm_service_ttf_sentence": {
+              "elapsed_time": 0.4593865999922855
+            },
+            "convai_llm_service_ttfb": {
+              "elapsed_time": 0.34796126899891533
+            },
+            "convai_llm_service_tt_last_sentence": {
+              "elapsed_time": 0.5468617799924687
+            }
+          },
+          "convai_asr_provider": null,
+          "convai_tts_model": null
+        },
+        "rag_retrieval_info": null,
+        "llm_usage": {
+          "model_usage": {
+            "gemini-2.5-flash": {
+              "input": {
+                "tokens": 1203,
+                "price": 0.00018045
+              },
+              "input_cache_read": {
+                "tokens": 0,
+                "price": 0
+              },
+              "input_cache_write": {
+                "tokens": 0,
+                "price": 0
+              },
+              "output_total": {
+                "tokens": 34,
+                "price": 0.000020399999999999998
+              }
+            }
+          }
+        },
+        "interrupted": false,
+        "original_message": null,
+        "source_medium": null,
+        "file_input": null
+      }
+    ]
+  }
+}

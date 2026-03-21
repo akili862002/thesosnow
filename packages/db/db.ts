@@ -1,0 +1,27 @@
+import { drizzle } from "drizzle-orm/bun-sql";
+import { SQL } from "bun";
+
+import * as victimsSchema from "./schemas/victim.schema";
+import * as locationSchema from "./schemas/location.schema";
+import * as markerSchema from "./schemas/marker.schema";
+import * as labelSchema from "./schemas/label.schema";
+
+export { genderEnumValues } from "./schemas/victim.schema";
+
+const schema = {
+  ...victimsSchema,
+  ...locationSchema,
+  ...markerSchema,
+  ...labelSchema,
+};
+
+export const tables = schema;
+type Schema = typeof schema;
+
+const client = new SQL(process.env.DATABASE_URL!);
+
+export const db = drizzle<Schema>({ client, schema });
+
+export type Database = typeof db;
+
+export type { EmergencyLevelEnum } from "./schemas/location.schema";
