@@ -52,6 +52,10 @@ class WsServer {
     this.io.emit("marker:modified");
   }
 
+  public emitVehicleModified() {
+    this.io.emit("vehicle:modified");
+  }
+
   public getHandler() {
     return this.engine.handler();
   }

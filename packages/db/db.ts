@@ -5,6 +5,8 @@ import * as victimsSchema from "./schemas/victim.schema";
 import * as locationSchema from "./schemas/location.schema";
 import * as markerSchema from "./schemas/marker.schema";
 import * as labelSchema from "./schemas/label.schema";
+import * as vehicleSchema from "./schemas/vehicle.schema";
+import * as rescuerSchema from "./schemas/rescuer.schema";
 
 export { genderEnumValues } from "./schemas/victim.schema";
 
@@ -13,6 +15,8 @@ const schema = {
   ...locationSchema,
   ...markerSchema,
   ...labelSchema,
+  ...vehicleSchema,
+  ...rescuerSchema,
 };
 
 export const tables = schema;

@@ -21,6 +21,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "axios": "^1.13.1",
     "bull": "^4.16.5",
+    "consola": "^3.4.2",
     "cuid": "^3.0.0",
     "dayjs": "^1.11.13",
     "drizzle-orm": "0.45.1",

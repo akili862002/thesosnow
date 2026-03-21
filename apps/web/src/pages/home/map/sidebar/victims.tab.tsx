@@ -137,6 +137,7 @@ export const VictimTab: React.FC = props => {
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.15, ease: "easeOut" }}
+                onClick={() => flyToLocation(loc, 18.5)}
               >
                 <div className="p-2 relative rounded-md border hover:border-neutral-300 bg-white cursor-pointer flex gap-2 items-start">
                   <div
