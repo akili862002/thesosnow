@@ -19,6 +19,7 @@ import { toastManager } from "@/components/ui/toast";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Field } from "@/components/ui/field";
+import { ImageUpload } from "@/components/ui/upload";
 import { Loader2 } from "lucide-react";
 
 const events = new EventEmitter();
@@ -86,7 +87,7 @@ export const VehicleModal: React.FC = () => {
         name: vehicle.name || "",
         image: vehicle.image || "",
         note: vehicle.note || "",
-        tags: vehicle.tags || "",
+        // tags: vehicle.tags || "",
       });
     }
   }, [vehicle, form]);
@@ -134,7 +135,9 @@ export const VehicleModal: React.FC = () => {
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>{isEdit ? "Chỉnh sửa phương tiện" : "Thêm phương tiện"}</SheetTitle>
+          <SheetTitle>
+            {isEdit ? "Chỉnh sửa phương tiện" : "Thêm phương tiện"}
+          </SheetTitle>
           <SheetDescription>
             {isEdit
               ? "Cập nhật thông tin phương tiện."
@@ -182,12 +185,14 @@ export const VehicleModal: React.FC = () => {
               <Controller
                 name="image"
                 control={form.control}
-                render={props => (
-                  <TextField
-                    label="URL hình ảnh"
-                    placeholder="https://example.com/image.jpg"
-                    {...props}
-                  />
+                render={({ field }) => (
+                  <Field className="w-full">
+                    <Label>Hình ảnh</Label>
+                    <ImageUpload
+                      value={field.value}
+                      onChange={url => field.onChange(url ?? "")}
+                    />
+                  </Field>
                 )}
               />
               <Controller

@@ -36,8 +36,8 @@ export const Map: React.FC<PropsWithChildren<{}>> = () => {
           <ReactMap
             ref={mapRef}
             initialViewState={{
-              longitude: provinceOptions[0].latlng[1],
               latitude: provinceOptions[0].latlng[0],
+              longitude: provinceOptions[0].latlng[1],
               zoom: 13,
             }}
             mapStyle={tileProvider.style}

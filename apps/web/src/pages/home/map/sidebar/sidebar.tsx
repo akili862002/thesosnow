@@ -3,7 +3,6 @@ import { Tabs, TabsList, TabsTab } from "@/components/ui/tabs";
 import { useState } from "react";
 import { LocationsTab } from "./locations.tab";
 import { MarkerTab } from "./markers.tab";
-import { VehicleTab } from "./vehicles.tab";
 
 export const Sidebar: React.FC = () => {
   const { locations, markers, vehicles } = useAppContext();
@@ -17,15 +16,17 @@ export const Sidebar: React.FC = () => {
           <div className="border-b">
             <TabsList variant="underline">
               <TabsTab value="victims">Nạn nhân ({locations.length})</TabsTab>
-              <TabsTab value="markers">Điểm đánh dấu ({markers.length})</TabsTab>
-              <TabsTab value="vehicles">Phương tiện ({vehicles.length})</TabsTab>
+              <TabsTab value="markers">
+                Điểm đánh dấu ({markers.length})
+              </TabsTab>
+              {/* <TabsTab value="vehicles">Phương tiện ({vehicles.length})</TabsTab> */}
             </TabsList>
           </div>
         </Tabs>
       </div>
       {tab === "victims" && <LocationsTab />}
       {tab === "markers" && <MarkerTab />}
-      {tab === "vehicles" && <VehicleTab />}
+      {/* {tab === "vehicles" && <VehicleTab />} */}
     </div>
   );
 };

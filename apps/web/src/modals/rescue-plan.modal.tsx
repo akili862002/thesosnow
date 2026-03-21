@@ -55,7 +55,7 @@ const schema = z.object({
   description: z.string().optional(),
   status: z.enum(["draft", "active", "completed", "cancelled"]),
   priority: z.enum(["low", "medium", "high", "critical"]),
-  victimIds: z.array(z.string()),
+  victimIds: z.array(z.string()).min(1),
   rescuerIds: z.array(z.string()),
   vehicleIds: z.array(z.string()),
 });
@@ -99,7 +99,7 @@ function PickerList<T extends { id: string }>({
       })
     : items;
   return (
-    <div className="max-h-40 overflow-y-auto border rounded-lg divide-y">
+    <div className="max-h-60 w-full overflow-y-auto border rounded-lg divide-y">
       {sorted.map(item => {
         const isSelected = selected.includes(item.id);
         return (
@@ -113,7 +113,7 @@ function PickerList<T extends { id: string }>({
           >
             <div
               className={cn(
-                "size-4 rounded border flex items-center justify-center flex-shrink-0",
+                "size-4 rounded border flex items-center justify-center shrink-0",
                 isSelected ? checkColor : "border-input",
               )}
             >
