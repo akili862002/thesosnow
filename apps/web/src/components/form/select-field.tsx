@@ -53,7 +53,9 @@ export const SelectField: React.FC<SelectFieldProps> = ({
         onValueChange={field.onChange}
       >
         <SelectTrigger className="w-full" aria-invalid={fieldState.invalid}>
-          <SelectValue placeholder={placeholder} />
+          <SelectValue placeholder={placeholder}>
+            {options.find(o => o.value === field.value)?.label ?? placeholder}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {options.map(option => {

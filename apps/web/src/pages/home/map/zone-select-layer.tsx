@@ -94,23 +94,15 @@ export function ZoneSelectLayer() {
       return [p.x, p.y] as [number, number];
     });
 
-    const seen = new Set<string>();
-    const victimIds: string[] = [];
+    const locationIds: string[] = [];
     for (const loc of locations) {
       const p = map.project([loc.lng, loc.lat]);
       if (pointInPolygon([p.x, p.y], polygonPixels)) {
-        for (const victim of loc.victims) {
-          if (!seen.has(victim.id)) {
-            seen.add(victim.id);
-            victimIds.push(victim.id);
-          }
-        }
+        locationIds.push(loc.id);
       }
     }
 
-    console.log('victem ids', victimIds)
-
-    openRescuePlanModal({ plan: { title: "", status: "draft", priority: "medium", victimIds } });
+    openRescuePlanModal({ plan: { title: "", status: "draft", priority: "medium", locationIds } });
     setMode("idle");
     setZonePoints([]);
     setTimeout(() => { finishingRef.current = false; }, 300);

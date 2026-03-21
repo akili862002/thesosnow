@@ -38,10 +38,17 @@ type Plan = {
   description?: string | null;
   status: PlanStatus;
   priority: Priority;
-  victims: { victim: { id: string; fullname: string } }[];
+  createdAt: string;
+  locations: { location: { id: string; address: string | null } }[];
   rescuers: { rescuer: { id: string; fullName: string } }[];
   vehicles: { vehicle: { id: string; name: string | null } }[];
 };
+
+// A plan is "fully locked" (view-only) only when completed or cancelled.
+// Active plans open with only status editable (handled inside the modal).
+function isPlanLocked(plan: Plan): boolean {
+  return plan.status === "completed" || plan.status === "cancelled";
+}
 
 const COLUMNS: { status: PlanStatus; label: string }[] = [
   { status: "draft",     label: "NHÁP"         },
@@ -128,15 +135,18 @@ export default function RescuePlansPage() {
   );
   const byStatus = (s: PlanStatus) => plans.filter(p => p.status === s);
 
-  const handleEdit = (plan: Plan) =>
+  const handleEdit = (plan: Plan) => {
+    const locked = isPlanLocked(plan);
     openRescuePlanModal({
       plan: {
         ...plan,
-        victimIds: plan.victims.map(v => v.victim.id),
+        locationIds: plan.locations.map(l => l.location.id),
         rescuerIds: plan.rescuers.map(r => r.rescuer.id),
         vehicleIds: plan.vehicles.map(v => v.vehicle.id),
       },
+      readOnly: locked,
     });
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -208,7 +218,7 @@ export default function RescuePlansPage() {
             <DragOverlay dropAnimation={{ duration: 150, easing: "ease" }}>
               {activePlan && (
                 <div className="rotate-1 opacity-95 shadow-xl">
-                  <PlanCard plan={activePlan} onEdit={() => {}} onDelete={() => {}} isDragging />
+                  <PlanCard plan={activePlan} locked={isPlanLocked(activePlan)} onEdit={() => {}} onDelete={() => {}} isDragging />
                 </div>
               )}
             </DragOverlay>
@@ -253,6 +263,7 @@ const KanbanColumn: React.FC<{
   onEdit: (plan: Plan) => void;
   onDelete: (id: string) => void;
 }> = ({ col, plans, isDragging, onEdit, onDelete }) => {
+  const locked = (plan: Plan) => isPlanLocked(plan);
   const { setNodeRef, isOver } = useDroppable({ id: col.status });
 
   return (
@@ -275,6 +286,7 @@ const KanbanColumn: React.FC<{
           <DraggablePlanCard
             key={plan.id}
             plan={plan}
+            locked={locked(plan)}
             onEdit={() => onEdit(plan)}
             onDelete={() => onDelete(plan.id)}
           />
@@ -299,9 +311,10 @@ const KanbanColumn: React.FC<{
 
 const DraggablePlanCard: React.FC<{
   plan: Plan;
+  locked: boolean;
   onEdit: () => void;
   onDelete: () => void;
-}> = ({ plan, onEdit, onDelete }) => {
+}> = ({ plan, locked, onEdit, onDelete }) => {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: plan.id });
 
   return (
@@ -311,17 +324,18 @@ const DraggablePlanCard: React.FC<{
       {...listeners}
       className={cn(isDragging && "opacity-40")}
     >
-      <PlanCard plan={plan} onEdit={onEdit} onDelete={onDelete} />
+      <PlanCard plan={plan} locked={locked} onEdit={onEdit} onDelete={onDelete} />
     </div>
   );
 };
 
 const PlanCard: React.FC<{
   plan: Plan;
+  locked: boolean;
   onEdit: () => void;
   onDelete: () => void;
   isDragging?: boolean;
-}> = ({ plan, onEdit, onDelete, isDragging }) => {
+}> = ({ plan, locked, onEdit, onDelete, isDragging }) => {
   return (
     <div
       className={cn(
@@ -330,7 +344,6 @@ const PlanCard: React.FC<{
         PRIORITY_LEFT[plan.priority],
       )}
       onClick={e => {
-        // don't open modal if the user just finished a drag
         if ((e.target as HTMLElement).closest("[data-no-click]")) return;
         onEdit();
       }}
@@ -338,26 +351,28 @@ const PlanCard: React.FC<{
       <div className="px-3 pt-3 pb-3 space-y-2.5">
         <div className="flex items-start justify-between gap-2">
           <p className="text-sm font-semibold text-neutral-800 leading-snug">{plan.title}</p>
-          <div
-            data-no-click
-            className="hidden group-hover:flex items-center gap-0.5 shrink-0 -mt-0.5"
-            onClick={e => e.stopPropagation()}
-          >
-            <button
-              className="p-1 rounded hover:bg-neutral-100 transition-colors cursor-pointer"
-              onPointerDown={e => e.stopPropagation()}
-              onClick={e => { e.stopPropagation(); onEdit(); }}
+          {!locked && (
+            <div
+              data-no-click
+              className="hidden group-hover:flex items-center gap-0.5 shrink-0 -mt-0.5"
+              onClick={e => e.stopPropagation()}
             >
-              <Pencil className="size-3 text-neutral-400" />
-            </button>
-            <button
-              className="p-1 rounded hover:bg-neutral-100 transition-colors cursor-pointer"
-              onPointerDown={e => e.stopPropagation()}
-              onClick={e => { e.stopPropagation(); onDelete(); }}
-            >
-              <Trash2 className="size-3 text-neutral-400" />
-            </button>
-          </div>
+              <button
+                className="p-1 rounded hover:bg-neutral-100 transition-colors cursor-pointer"
+                onPointerDown={e => e.stopPropagation()}
+                onClick={e => { e.stopPropagation(); onEdit(); }}
+              >
+                <Pencil className="size-3 text-neutral-400" />
+              </button>
+              <button
+                className="p-1 rounded hover:bg-neutral-100 transition-colors cursor-pointer"
+                onPointerDown={e => e.stopPropagation()}
+                onClick={e => { e.stopPropagation(); onDelete(); }}
+              >
+                <Trash2 className="size-3 text-neutral-400" />
+              </button>
+            </div>
+          )}
         </div>
 
         {plan.description && (
@@ -367,10 +382,10 @@ const PlanCard: React.FC<{
         )}
 
         <div className="flex items-center gap-3 pt-0.5">
-          {plan.victims.length > 0 && (
+          {plan.locations.length > 0 && (
             <div className="flex items-center gap-1">
-              <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wide">Nạn nhân</span>
-              <span className="text-xs font-semibold text-neutral-600">{plan.victims.length}</span>
+              <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wide">Địa điểm</span>
+              <span className="text-xs font-semibold text-neutral-600">{plan.locations.length}</span>
             </div>
           )}
           {plan.vehicles.length > 0 && (
