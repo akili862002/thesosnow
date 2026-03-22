@@ -14,7 +14,7 @@ export class RescuePlanService {
   constructor(
     private readonly db: Database,
     private readonly wsServer: WsServer,
-  ) {}
+  ) { }
 
   async findMany(input: FindRescuePlansInputDto) {
     const plans = await this.db.query.rescuePlan.findMany({
@@ -313,17 +313,23 @@ Respond with JSON: { "groups": [{ "name": string, "locationIds": string[], "reas
       messages: [
         {
           role: "system",
-          content:
-            "Bạn là một điều phối viên cứu hộ thảm họa giàu kinh nghiệm, chuyên viết kế hoạch cứu hộ tác chiến. Luôn trả lời bằng tiếng Việt.",
+          content: `Bạn là điều phối viên cứu hộ thảm họa. Nhiệm vụ: viết kế hoạch tác chiến ngắn gọn, súc tích, thực tế cho đội cứu hộ. Luôn trả lời bằng tiếng Việt. Không giải thích thêm ngoài kế hoạch.`,
         },
         {
           role: "user",
-          content: `Viết mô tả kế hoạch cứu hộ ngắn gọn cho đội được phân công đến các địa điểm sau. Bao gồm: tóm tắt tình huống, các hành động chính, thiết bị và vật tư y tế cần mang theo, biện pháp an toàn, và những thách thức dự kiến. Giữ nội dung thực tế và dưới 200 từ. Viết bằng tiếng Việt.
+          content: `Viết kế hoạch cứu hộ cho đội được phân công đến các địa điểm sau:
 
-Địa điểm:
-${summaries}`,
+${summaries}
+
+Cấu trúc bắt buộc (dưới 200 từ, mỗi mục 1–2 câu):
+- **Tình huống:** [Tóm tắt hiện trạng]
+- **Hành động:** [Các bước ưu tiên]
+- **Trang bị:** [Thiết bị + vật tư y tế cần mang]
+- **An toàn:** [Biện pháp bảo hộ]
+- **Thách thức:** [Rủi ro dự kiến]`,
         },
       ],
+      temperature: 0.3,
     });
 
     return {
